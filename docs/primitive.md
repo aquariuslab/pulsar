@@ -19,10 +19,10 @@ coordinates in this section run with y upward from the center, and `σ = 2π / 6
 - every shell ends a constant `g = 34` from a beam edge, along a line parallel to that edge, so on a circle of radius `r` the arc begins at `θ + α + asin(g / r)`
 - the outer shell carries two more cuts, each `g` wide and centered on the rays `θ ± π/2`
 
-## pod tree
+## dyadic pod slots
 
-- `nested_pod_rank(d, s) = 2^d + s` in `proofs/lean/kinetic_school.lean` numbers the pods of a dyadic tree: depth 0 holds rank 1, depth 1 holds ranks 2 and 3, and depth 2 holds ranks 4 to 7
-- the core is depth 0, the two arcs of the inner shell are depth 1 and the four arcs of the outer shell are depth 2, so the mark draws the first three levels of the tree
+- `nested_pod_rank(d, s) = 2^d + s` in `proofs/lean/kinetic_school.lean` gives the dyadic sub-chart rank of pod slot `s` at depth `d`; the mark draws the slots `s < 2^d`, so depth 0 holds rank 1, depth 1 ranks 2 and 3, and depth 2 ranks 4 to 7
+- the core is depth 0, the two arcs of the inner shell are depth 1 and the four arcs of the outer shell are depth 2, so the mark draws the first three depths of the rank tree
 - the half-turn `[[-1, 0], [0, -1]]` maps the figure onto itself and exchanges the two beams, the conjugate pair
 
 ## readings
@@ -46,4 +46,5 @@ coordinates in this section run with y upward from the center, and `σ = 2π / 6
 - resvg renders the mark at 512, 64 and 32 px on `#ffffff` and `#000000`
 - evenodd and nonzero renders match pixel for pixel, since the seven subpaths are disjoint
 - at 32 px every cut stays open; along the beam cuts the darkest midline pixel holds 239 of 255 on `#ffffff` and the lightest holds 16 of 255 on `#000000`, and the quarter-turn cuts and radial gaps hold 255 and 0
+- along each beam axis from the core edge to the inner shell, every 32 px pixel stays fully dark on `#ffffff` and fully light on `#000000`
 - the dark file differs from the light file in its fill value alone
