@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "cite pulsar v1.0.0 using this metadata."
+title: "pulsar: sovereign nested kinetic pods on softerspace, pbit, and highwayman grp1 round points"
+version: "1.0.0"
+date-released: 2026-12-20
+doi: 10.5281/zenodo.25465349
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25465348
+    description: concept doi representing all versions
+  - type: doi
+    value: 10.5281/zenodo.25465349
+    description: version 1.0.0 doi
+  - type: doi
+    value: 10.5281/zenodo.25464866
+    description: aquarius 2.2.2 mathematical foundation doi
+url: "https://git.colony.technology/pulsar"
+repository-code: "https://git.colony.technology/aquariuslab/pulsar"
+license: Apache-2.0
+authors:
+  - name: "lmtlssss"
+    affiliation: "colony.technology"
+    email: "lmtlssss@colony.technology"
+keywords:
+  - pulsar
+  - softerspace
+  - softspace
+  - pbit
+  - highwayman
+  - grp1 geometric round points
+  - nested kinetic pods
+  - local collision certificates
+  - school-of-fish movement
+  - shannon boundary surprise
+  - trigonometric weight expansion
+  - lossless settling
+  - lean 4.35.0
+  - wasm32-simd128

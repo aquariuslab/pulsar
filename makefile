@@ -1,0 +1,79 @@
+cc       ?= cc
+wasm_cc  ?= $(shell [ -x /opt/homebrew/opt/llvm/bin/clang ] && echo /opt/homebrew/opt/llvm/bin/clang || echo clang)
+lean_bin ?= $(shell command -v lean 2>/dev/null || echo lean)
+cflags   := -O3 -std=c11 -Wall -Wextra -Werror -ffp-contract=off
+wflags   := --target=wasm32 -O3 -msimd128 -mbulk-memory -fno-builtin -nostdlib -ffp-contract=off -Wall -Wextra -Werror
+core_src := src/pbit_core.c src/highwayman_core.c src/pulsar_core.c
+
+.PHONY: all lean native wasm test bench clean
+
+all: native wasm
+
+lean:
+	@cd proofs/lean && \
+	$(lean_bin) -R . -DwarningAsError=true -o policy.olean policy.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o algebra.olean algebra.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o reverse_uno.olean reverse_uno.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o jolt_spec.olean jolt_spec.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o cavity_core.olean cavity_core.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o kinetic_school.olean kinetic_school.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o intent_header.olean intent_header.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o highwayman_spec.olean highwayman_spec.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o round_form_spec.olean round_form_spec.lean && \
+	LEAN_PATH=. $(lean_bin) -R . -DwarningAsError=true -o pulsar_spec.olean pulsar_spec.lean
+
+native: bin/pulsar
+
+bin/pulsar: include/pulsar.h include/pbit_core.h include/highwayman.h $(core_src) src/pulsar_cli.c
+	@mkdir -p bin
+	$(cc) $(cflags) $(core_src) src/pulsar_cli.c -o bin/pulsar.tmp && mv -f bin/pulsar.tmp bin/pulsar
+
+wasm: wasm/pulsar.wasm
+
+wasm/pulsar.wasm: include/pulsar.h include/pbit_core.h include/highwayman.h $(core_src)
+	@mkdir -p wasm
+	$(wasm_cc) $(wflags) -Wl,--no-entry -Wl,--export-dynamic -Wl,--gc-sections $(core_src) -o wasm/pulsar.wasm.tmp && mv -f wasm/pulsar.wasm.tmp wasm/pulsar.wasm
+
+test: native wasm
+	@echo "checking -o0 == -o3 == 0-import wasm bit-exact parity"
+	@$(cc) -O0 -std=c11 -Wall -Wextra -Werror -ffp-contract=off $(core_src) src/pulsar_cli.c -o bin/pulsar_o0.tmp
+	@o0=$$(./bin/pulsar_o0.tmp verify --scale 100); \
+	 o3=$$(./bin/pulsar verify --scale 100); \
+	 po0=$$(./bin/pulsar_o0.tmp pod-proof | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); delete d.elapsed_ms; console.log(JSON.stringify(d));'); \
+	 po3=$$(./bin/pulsar pod-proof | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); delete d.elapsed_ms; console.log(JSON.stringify(d));'); \
+	 rm -f bin/pulsar_o0.tmp; \
+	 test "$$o0" = "$$o3" || (echo "verify parity mismatch: o0 != o3"; exit 1); \
+	 test "$$po0" = "$$po3" || (echo "pod-proof parity mismatch: o0 != o3"; exit 1)
+	@node -e ' \
+	  const fs = require("fs"); \
+	  const { execFileSync } = require("child_process"); \
+	  const bytes = fs.readFileSync("wasm/pulsar.wasm"); \
+	  const mod = new WebAssembly.Module(bytes); \
+	  const imps = WebAssembly.Module.imports(mod); \
+	  if (imps.length !== 0) { console.error("expected 0 wasm imports, got", imps.length); process.exit(1); } \
+	  const natV = JSON.parse(execFileSync("./bin/pulsar", ["verify", "--scale", "100"], { encoding: "utf8" })); \
+	  const wasmV = JSON.parse(execFileSync("node", ["bin/pulsar.mjs", "verify", "--wasm", "--scale", "100", "--json"], { encoding: "utf8" })); \
+	  if (natV.selftest_hash !== wasmV.selftest_hash || natV.pod_proof_hash !== wasmV.pod_proof_hash || wasmV.status !== "pass") { \
+	    console.error("wasm verify parity mismatch", natV, wasmV); process.exit(1); \
+	  } \
+	  const natP = JSON.parse(execFileSync("./bin/pulsar", ["pod-proof"], { encoding: "utf8" })); \
+	  const wasmP = JSON.parse(execFileSync("node", ["bin/pulsar.mjs", "pod-proof", "--wasm", "--json"], { encoding: "utf8" })); \
+	  if (natP.trajectory_hash !== wasmP.trajectory_hash || natP.trajectory_hash !== "0x3c7dfa8875ed5b33") { \
+	    console.error("wasm pod-proof parity mismatch", natP, wasmP); process.exit(1); \
+	  } \
+	  const enc = JSON.parse(execFileSync("./bin/pulsar", ["form-encode", "sovereign kinetic pod"], { encoding: "utf8" })); \
+	  const decW = JSON.parse(execFileSync("node", ["bin/pulsar.mjs", "form-decode", enc.plate_hex, "--wasm", "--json"], { encoding: "utf8" })); \
+	  const decN = JSON.parse(execFileSync("./bin/pulsar", ["form-decode", enc.plate_hex], { encoding: "utf8" })); \
+	  if (decW.text !== "sovereign kinetic pod" || decN.text !== "sovereign kinetic pod") { \
+	    console.error("form encode/decode mismatch", decW, decN); process.exit(1); \
+	  } \
+	  console.log(JSON.stringify({ status: "pass", selftest_hash: wasmV.selftest_hash, pod_proof_hash: wasmP.trajectory_hash, wasm_bytes: bytes.length, wasm_imports: imps.length, pbit_slab_bytes: wasmV.pbit_resident_slab_bytes, hwm_arena_bytes: wasmV.hwm_arena_bytes })); \
+	'
+	@echo "all pulsar parity gates pass"
+
+bench: native wasm
+	@./bin/pulsar bench --ticks 10000
+	@node bin/pulsar.mjs bench --wasm --ticks 10000 --json
+
+clean:
+	rm -f bin/pulsar bin/*.tmp proofs/lean/*.olean

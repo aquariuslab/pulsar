@@ -1,0 +1,68 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/mark-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/mark.svg">
+  <img alt="pulsar" src="assets/mark.svg" width="112">
+</picture>
+
+# pulsar
+
+sovereign nested kinetic pod engine on `softerspace`, `pbit` (`237,600`-byte constant resident sparse manifold slab), and `highwayman` (`grp1` form-locked geometric round-point lateral line), unifying hosted open-weight models and native innerface computation under one lean `4.35.0` verified cavity law (`v1.0.0`, doi `10.5281/zenodo.25465349`, concept doi `10.5281/zenodo.25465348`).
+
+## quickstart
+
+### run with node (zero dependencies, zero-import wasm)
+
+```sh
+git clone https://git.colony.technology/pulsar.git
+cd pulsar
+node bin/pulsar.mjs verify --wasm --scale 100
+node bin/pulsar.mjs pod-proof --wasm --json
+node bin/pulsar.mjs bench --wasm --ticks 10000
+```
+
+### build and verify lean 4.35.0, native c11, and wasm parity
+
+```sh
+make lean
+make test
+make bench
+```
+
+### install locally
+
+```sh
+curl -fsSL https://git.colony.technology/pulsar/raw/branch/main/install.sh | sh
+pulsar verify --scale 100
+pulsar pod-proof
+```
+
+## unified modes and cavity laws
+
+`pulsar` replaces static dense tensors with nested kinetic data structures governed by local collision certificates inside infinite dyadic `softerspace` charts, resolving shannon's entropy wall by separating deterministic generative manifold law (zero marginal storage overhead, `n3a = 0` sleep) from sparse `n2` boundary surprise at active local collisions. three-rule school-of-fish movement (separation via local collision certificates, alignment via `sl(2, z/65521z)` phase resonance, and cohesion across disjoint dyadic `pbit` banks) lets one sovereign identity inhabit dynamically scaled pod clusters (`1` crystal to `k` cavities) inside the fixed `237,600`-byte `pbit` slab without an external api wire.
+
+1. **hosted mode (`PULSAR_MODE_HOSTED`, `pulsar_fold_hosted_layer`):** lifts any existing open-weight checkpoint out of static dense tensor warehouses into warm-once trigonometric generator images (`z_m` givens and cayley phase expansion, inline `2`-bit `n3a` trits, lossless golomb-rice `k = 2` zigzag `n2` deltas, `224`-byte `imp-9` seals, `0` bytes external disk staging) and live kinetic pods inside the constant `pbit` cavity.
+2. **native mode (`PULSAR_MODE_NATIVE`):** runs our native innerface directly on lossless settling (`d_t = f_t cap r_t`), reversible matter, commuting `u(32)` walsh-hadamard monads, and nested kinetic schools grounded in `aquarius 2.2.2` (`paper/paper.tex`, `paper/paper.pdf`, doi `10.5281/zenodo.25464866`).
+3. **lateral-line exchange (`pulsar_grp1_exchange`):** language crosses strictly at the outer entrance encoder (`form-encode`) and the outer exit document or tool decoder (`form-decode`). inside the pod, cavities exchange `16`-byte `highwayman` `grp1` geometric round points anchored by `3` finder circles and healed across up to `4` erased shards via `rs [16,12,5]`, refusing raw language fail-closed with `0` plaintext wire leaks.
+4. **orion nebula correspondence (`pulsar_orion_jeans_equilibrium`):** sub-jeans hydrostatic silence maps to `n3a = 0` certificate sleep, local jeans and smoluchowski coagulation thresholds map to local collision certificates, hierarchical filament fragmentation maps to disjoint dyadic `pbit` banks, and angular-momentum conservation condenses into one coherent spinning pulsar core.
+
+## section 4 ledger separation and verified receipts
+
+| quantity | verified value | contract |
+| --- | --- | --- |
+| lean `4.35.0` proof spine (`proofs/lean/`) | `10` modules, `113` theorems/lemmas, `104` `#print axioms` checks, `0` `sorry` | `pulsar_spec.lean` + companion spine, standard axioms (`propext`, `Classical.choice`, `Quot.sound`) |
+| full proof ledger (`proofs/lean/` + `paper/lean/`) | `42` files, `659` theorems/lemmas, `498` `#print axioms` | `aquarius 2.2.2` theorems a0 through a27 + `pulsar_spec.lean` |
+| freestanding `wasm/pulsar.wasm` | `136,604` bytes, `0` external imports | `-O0 == -O3 == wasm32-simd128` bit-exact (`selftest_hash = 0x4874bd72`) |
+| logical manifold span / dyadic clones | `1,000,000` petabits (`10^21` bits) / `4,398,046,511,104` clones | `0` bytes base array allocated |
+| literal resident physical memory | `237,600` b `pbit` slab + `34,520` b `highwayman` arena | constant across `100` to `1,000,000` scale (`arena_ratio = 1.0000x`, `0` b disk writes) |
+| single-bit tamper refusals | `481/481` (`128/128` fold `imp-9`, `129/129` `pbit`, `224/224` `hwm`) | fail-closed verification across all carriers and seals |
+| severed `120b` kinetic pod proof (`24` members, `depth=42`, `10k` ticks) | `trajectory_hash = 0x3c7dfa8875ed5b33` (`1.346 ms` native, `2.844 ms` wasm) | `110,171` quiet `n3a = 0` checks, `119,829` collisions, `0` momentum/phase/rewind errors |
+
+## monograph and mathematical foundation
+
+- flagship monograph: `docs/pulsar.md`, `docs/pulsar.tex`, `docs/pulsar.pdf`, and `citation.cff` (`v1.0.0`, doi `10.5281/zenodo.25465349`).
+- `aquarius 2.2.2` foundation paper: `paper/paper.tex`, `paper/paper.pdf`, `paper/citation.cff`, and `paper/lean/` (doi `10.5281/zenodo.25464866`, concept doi `10.5281/zenodo.24620018`).
+- canonical remotes: `https://git.colony.technology/pulsar` and `https://git.colony.technology/aquariuslab/pulsar` (mirrored to `https://github.com/aquariuslab/pulsar`).
+
+## license
+
+apache-2.0 (`license`). copyright (c) 2026 colony.technology.

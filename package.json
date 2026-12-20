@@ -1,0 +1,48 @@
+{
+  "name": "@colonytech/pulsar",
+  "version": "1.0.0",
+  "description": "sovereign nested kinetic pod engine on softerspace, pbit, and highwayman grp1 unifying hosted open-weight models and native innerface computation.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "pulsar": "./bin/pulsar.mjs"
+  },
+  "files": [
+    "bin/pulsar.mjs",
+    "src/index.mjs",
+    "include/pulsar.h",
+    "include/pbit_core.h",
+    "include/highwayman.h",
+    "src/pulsar_core.c",
+    "src/pulsar_cli.c",
+    "src/pbit_core.c",
+    "src/highwayman_core.c",
+    "wasm/pulsar.wasm",
+    "proofs/lean",
+    "docs",
+    "paper",
+    "architecture-lock.json",
+    "citation.cff",
+    "makefile",
+    "install.sh",
+    "readme.md",
+    "license"
+  ],
+  "scripts": {
+    "verify": "node bin/pulsar.mjs verify --wasm --scale 100",
+    "pod-proof": "node bin/pulsar.mjs pod-proof --wasm --json",
+    "bench": "node bin/pulsar.mjs bench --wasm --ticks 10000",
+    "test": "node bin/pulsar.mjs verify --wasm --scale 100 && node bin/pulsar.mjs pod-proof --wasm --json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://git.colony.technology/pulsar.git"
+  }
+}

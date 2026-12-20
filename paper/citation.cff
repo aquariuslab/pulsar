@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "cite aquarius 2.2.2 using this metadata."
+title: "aquarius: exact reading and writing in a closed circulation"
+authors:
+  - name: "lmtlssss"
+    affiliation: "colony.technology"
+    email: "lmtlssss@colony.technology"
+version: "2.2.2"
+date-released: 2026-12-20
+doi: 10.5281/zenodo.25464866
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24620018
+    description: concept doi representing all versions
+  - type: doi
+    value: 10.5281/zenodo.25464866
+    description: version 2.2.2 doi
+  - type: doi
+    value: 10.5281/zenodo.24958314
+    description: version 2.2.0 doi
+  - type: doi
+    value: 10.5281/zenodo.24807975
+    description: version 1.9.0 doi
+url: "https://git.colony.technology/aquariuslab/pulsar"
+repository-code: "https://git.colony.technology/aquariuslab/pulsar"
+license: CC-BY-4.0
+type: article
