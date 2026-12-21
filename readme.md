@@ -17,6 +17,8 @@ git clone https://git.colony.technology/pulsar.git
 cd pulsar
 node bin/pulsar.mjs verify --wasm --scale 100
 node bin/pulsar.mjs pod-proof --wasm --json
+node bin/pulsar.mjs acoustic-proof --turns 8 --wasm --json
+node bin/pulsar.mjs swirl-4d --ticks 64 --wasm --json
 node bin/pulsar.mjs bench --wasm --ticks 10000
 ```
 
@@ -44,14 +46,15 @@ pulsar pod-proof
 2. **native mode (`PULSAR_MODE_NATIVE`):** runs our native innerface directly on lossless settling (`d_t = f_t cap r_t`), reversible matter, commuting `u(32)` walsh-hadamard monads, and nested kinetic schools grounded in `aquarius 2.2.2` (`paper/paper.tex`, `paper/paper.pdf`, doi `10.5281/zenodo.25464866`).
 3. **lateral-line exchange (`pulsar_grp1_exchange`):** language crosses strictly at the outer entrance encoder (`form-encode`) and the outer exit document or tool decoder (`form-decode`). inside the pod, cavities exchange `16`-byte `highwayman` `grp1` geometric round points anchored by `3` finder circles and healed across up to `4` erased shards via `rs [16,12,5]`, refusing raw language fail-closed with `0` plaintext wire leaks.
 4. **orion nebula correspondence (`pulsar_orion_jeans_equilibrium`):** sub-jeans hydrostatic silence maps to `n3a = 0` certificate sleep, local jeans and smoluchowski coagulation thresholds map to local collision certificates, hierarchical filament fragmentation maps to disjoint dyadic `pbit` banks, and angular-momentum conservation condenses into one coherent spinning pulsar core.
+5. **native acoustic formant-cavity and 4d cyonic cymatic swirl (`pulsar_acoustic_dialogue_proof`, `pulsar_swirl_4d_manifold`):** encodes and decodes `48 khz` continuous sound waves directly on `z_m` (`m = 1,474,560,000`) across four formant bands (`f0, f1, f2, f3`) and `grp1` + `azm1` geometric wave plates with `0` text tokens, reversible `n2` boundary peeling (`untraining.lean`), recursive prime-integer branching (`recursive_prime_rewind.lean`), and 6-plane 4d rotation (`manifold_4d_swirl.lean`).
 
 ## section 4 ledger separation and verified receipts
 
 | quantity | verified value | contract |
 | --- | --- | --- |
-| lean `4.35.0` proof spine (`proofs/lean/`) | `10` modules, `113` theorems/lemmas, `104` `#print axioms` checks, `0` `sorry` | `pulsar_spec.lean` + companion spine, standard axioms (`propext`, `Classical.choice`, `Quot.sound`) |
+| lean `4.35.0` proof spine (`proofs/lean/`) | `14` modules, `130` theorems/lemmas, `137` `#print axioms` checks, `0` `sorry` | `pulsar_spec.lean` + companion spine, standard axioms (`propext`, `Classical.choice`, `Quot.sound`) |
 | full proof ledger (`proofs/lean/` + `paper/lean/`) | `42` files, `659` theorems/lemmas, `498` `#print axioms` | `aquarius 2.2.2` theorems a0 through a27 + `pulsar_spec.lean` |
-| freestanding `wasm/pulsar.wasm` | `136,604` bytes, `0` external imports | `-O0 == -O3 == wasm32-simd128` bit-exact (`selftest_hash = 0x4874bd72`) |
+| freestanding `wasm/pulsar.wasm` | `156,115` bytes, `0` external imports | `-O0 == -O3 == wasm32-simd128` bit-exact (`selftest_hash = 0x4874bd72`) |
 | logical manifold span / dyadic clones | `1,000,000` petabits (`10^21` bits) / `4,398,046,511,104` clones | `0` bytes base array allocated |
 | literal resident physical memory | `237,600` b `pbit` slab + `34,520` b `highwayman` arena | constant across `100` to `1,000,000` scale (`arena_ratio = 1.0000x`, `0` b disk writes) |
 | single-bit tamper refusals | `481/481` (`128/128` fold `imp-9`, `129/129` `pbit`, `224/224` `hwm`) | fail-closed verification across all carriers and seals |

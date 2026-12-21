@@ -5,8 +5,9 @@
  * pulsar.h — freestanding iso c11 sovereign nested kinetic pod engine
  *
  * unifies hosted mode (warm-once trigonometric + n3a + n2 delta cell folding for
- * open-weight checkpoints) and native mode (lossless innerface settling and nested
- * kinetic schools) on one verified cavity law over:
+ * open-weight checkpoints), native mode (lossless innerface settling and nested
+ * kinetic schools), zero-token native acoustic formant-cavity dialogue (`azm1` + `grp1`),
+ * and 6-plane 4d cyonic cymatic manifold swirl on one verified cavity law over:
  *   - pbit (`237,600` b constant resident sparse manifold slab)
  *   - highwayman (`grp1` form-locked geometric round-point lateral line)
  *   - imp-9 `224` b incremental seals (`4 x 16` b pass-h carriers + `160` b oracle)
@@ -58,6 +59,13 @@ extern "C" {
 
 #define PULSAR_PBIT_SLAB_EXPECTED   237600u
 #define PULSAR_HWM_ARENA_EXPECTED   34520u
+
+#define PULSAR_ACOUSTIC_MAGIC       0x314d5a41u /* "AZM1" le: native z_m acoustic formant frame */
+#define PULSAR_SWIRL_4D_MAGIC       0x44345753u /* "SW4D" le: 6-plane 4d cyonic cymatic swirl */
+#define PULSAR_ACOUSTIC_FRAME_LEN   256u
+#define PULSAR_ACOUSTIC_BANDS       4u
+#define PULSAR_ACOUSTIC_MAX_TURNS   16u
+#define PULSAR_SWIRL_4D_MAX_TICKS   256u
 
 /* ============================================================================
  * 2. fixed-layout structures (verified by _Static_assert)
@@ -198,6 +206,72 @@ typedef struct {
 } pulsar_selftest_report_t;
 PULSAR_STATIC_ASSERT(sizeof(pulsar_selftest_report_t) == 112, "pulsar_selftest_report_t must be 112 b");
 
+typedef struct {
+    pulsar_trig_params_t f0;
+    pulsar_trig_params_t f1;
+    pulsar_trig_params_t f2;
+    pulsar_trig_params_t f3;
+} pulsar_formant_chord_t;
+PULSAR_STATIC_ASSERT(sizeof(pulsar_formant_chord_t) == 64, "pulsar_formant_chord_t must be 64 b");
+
+typedef struct {
+    uint32_t               magic;
+    uint32_t               frame_idx;
+    uint32_t               carrier[4];
+    pulsar_formant_chord_t chord;
+    int32_t                boundary_delta_q16;
+    uint32_t               trit;
+} pulsar_acoustic_frame_t;
+PULSAR_STATIC_ASSERT(sizeof(pulsar_acoustic_frame_t) == 96, "pulsar_acoustic_frame_t must be 96 b");
+
+typedef struct {
+    uint32_t ok;
+    uint32_t frames_encoded;
+    uint32_t vowel_pure_frames;
+    uint32_t consonant_frames;
+    uint32_t dialogue_turns;
+    uint32_t grp1_plate_bytes;
+    uint32_t grp1_point_count;
+    uint32_t grp1_finders_ok;
+    uint32_t grp1_rs_healed;
+    uint32_t raw_text_refused;
+    uint32_t plaintext_leaks;
+    uint32_t peel_reattach_errors;
+    uint32_t phase_conserve_errors;
+    uint32_t dialogue_rewind_errors;
+    uint32_t pbit_rewind_errors;
+    uint32_t pbit_slab_start;
+    uint32_t pbit_slab_end;
+    uint32_t text_tokens_used;
+    uint32_t trig_energy_ppm;
+    uint32_t pad0;
+    uint64_t dialogue_hash;
+    uint64_t reply_pcm_hash;
+} pulsar_acoustic_report_t;
+PULSAR_STATIC_ASSERT(sizeof(pulsar_acoustic_report_t) == 96, "pulsar_acoustic_report_t must be 96 b");
+
+typedef struct {
+    uint32_t ok;
+    uint32_t ticks_run;
+    uint32_t planes_per_tick;
+    uint32_t phase_conserve_errors;
+    uint32_t swirl_rewind_errors;
+    uint32_t pbit_rewind_errors;
+    uint32_t pbit_slab_start;
+    uint32_t pbit_slab_end;
+    uint32_t grp1_plate_bytes;
+    uint32_t grp1_finders_ok;
+    uint32_t grp1_rs_healed;
+    uint32_t raw_text_refused;
+    uint32_t plaintext_leaks;
+    uint32_t pad0;
+    int64_t  total_phase_init;
+    int64_t  total_phase_final;
+    uint64_t swirl_hash;
+    uint64_t plate_digest;
+} pulsar_swirl_4d_report_t;
+PULSAR_STATIC_ASSERT(sizeof(pulsar_swirl_4d_report_t) == 88, "pulsar_swirl_4d_report_t must be 88 b");
+
 /* ============================================================================
  * 3. public freestanding api (native c11 + 0-import wasm32-simd128)
  * ============================================================================ */
@@ -275,6 +349,42 @@ PULSAR_EXPORT uint8_t                   *pulsar_in_msg_ptr(void);
 PULSAR_EXPORT uint8_t                   *pulsar_exit_msg_ptr(void);
 PULSAR_EXPORT pulsar_pod_proof_report_t *pulsar_pod_proof_report_ptr(void);
 PULSAR_EXPORT pulsar_selftest_report_t  *pulsar_selftest_report_ptr(void);
+
+/* native zero-token acoustic formant-cavity codec & grp1 harmonic dialogue loop */
+PULSAR_EXPORT int32_t pulsar_acoustic_encode_frame(
+    const float             *pcm_in,
+    uint32_t                 n_samples,
+    uint32_t                 frame_idx,
+    uint64_t                 seed_key,
+    pulsar_acoustic_frame_t *out_frame
+);
+
+PULSAR_EXPORT int32_t pulsar_acoustic_decode_frame(
+    const pulsar_acoustic_frame_t *frame,
+    uint32_t                       n_samples,
+    uint32_t                       peel_n2,
+    float                         *out_pcm
+);
+
+PULSAR_EXPORT uint64_t pulsar_acoustic_dialogue_proof(
+    uint32_t w0, uint32_t w1, uint32_t w2, uint32_t w3,
+    uint32_t turns
+);
+
+PULSAR_EXPORT pulsar_acoustic_report_t *pulsar_acoustic_report_ptr(void);
+PULSAR_EXPORT float                    *pulsar_acoustic_pcm_in_ptr(void);
+PULSAR_EXPORT float                    *pulsar_acoustic_pcm_out_ptr(void);
+
+/* reversible 6-plane 4d cyonic cymatic manifold swirl (galactic x deepseek x acoustic x kimi-nvidia) */
+PULSAR_EXPORT uint64_t pulsar_swirl_4d_manifold(
+    uint32_t ticks,
+    uint64_t seed_galactic_x,
+    uint64_t seed_deepseek_y,
+    uint64_t seed_acoustic_z,
+    uint64_t seed_tandem_w
+);
+
+PULSAR_EXPORT pulsar_swirl_4d_report_t *pulsar_swirl_4d_report_ptr(void);
 
 #ifdef __cplusplus
 }

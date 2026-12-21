@@ -16,9 +16,11 @@ import {
   form_encode_entrance,
   form_verify_unfold,
   render_form_svg,
+  run_acoustic_proof,
   run_bench,
   run_pod_proof,
   run_slope,
+  run_swirl_4d,
   run_verify,
 } from "../src/index.mjs";
 
@@ -33,6 +35,12 @@ function parse_args(argv) {
   let ticks = 10000;
   let members = 24;
   let depth = 42;
+  let turns = 8;
+  let ticksExplicit = false;
+  let sx = "0x7c452f5949969fa6";
+  let sy = "0x36414b3d5c5991ff";
+  let sz = "0xb48e40da646be423";
+  let sw = "0x4d1bea74b4c9d30a";
   let msg = "";
   let useWasm = false;
   let jsonCompact = false;
@@ -41,7 +49,12 @@ function parse_args(argv) {
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === "--scale" && i + 1 < args.length) scale = Number(args[++i]);
-    else if ((a === "--ticks" || a === "--iters") && i + 1 < args.length) ticks = Number(args[++i]);
+    else if ((a === "--ticks" || a === "--iters") && i + 1 < args.length) { ticks = Number(args[++i]); ticksExplicit = true; }
+    else if (a === "--turns" && i + 1 < args.length) turns = Number(args[++i]);
+    else if (a === "--sx" && i + 1 < args.length) sx = args[++i];
+    else if (a === "--sy" && i + 1 < args.length) sy = args[++i];
+    else if (a === "--sz" && i + 1 < args.length) sz = args[++i];
+    else if (a === "--sw" && i + 1 < args.length) sw = args[++i];
     else if (a === "--members" && i + 1 < args.length) members = Number(args[++i]);
     else if (a === "--depth" && i + 1 < args.length) depth = Number(args[++i]);
     else if (a === "--msg" && i + 1 < args.length) msg = args[++i];
@@ -53,7 +66,7 @@ function parse_args(argv) {
   if (cmd !== "help" && positional.length > 0) {
     cmd = positional[0].toLowerCase();
   }
-  return { cmd, arg1: positional[1] || "", scale, ticks, members, depth, msg, useWasm, jsonCompact };
+  return { cmd, arg1: positional[1] || "", scale, ticks, ticksExplicit, turns, sx, sy, sz, sw, members, depth, msg, useWasm, jsonCompact };
 }
 
 function has_native() {
@@ -91,7 +104,7 @@ function main() {
   }
 
   const supported = [
-    "verify", "selftest", "bench", "slope", "pod-proof",
+    "verify", "selftest", "bench", "slope", "pod-proof", "acoustic-proof", "swirl-4d",
     "form-encode", "form-decode", "form-verify", "form-svg",
   ];
   if (!supported.includes(opts.cmd)) {
@@ -118,6 +131,10 @@ function main() {
       if (opts.cmd === "bench") cli.push("--ticks", String(opts.ticks));
       else if (opts.cmd === "verify" || opts.cmd === "selftest" || opts.cmd === "slope") {
         cli.push("--scale", String(opts.scale));
+      } else if (opts.cmd === "acoustic-proof") {
+        cli.push("--turns", String(opts.arg1 ? Number(opts.arg1) : opts.turns));
+      } else if (opts.cmd === "swirl-4d") {
+        cli.push("--ticks", String(opts.ticksExplicit ? opts.ticks : 64), "--sx", opts.sx, "--sy", opts.sy, "--sz", opts.sz, "--sw", opts.sw);
       } else if (opts.cmd === "pod-proof") {
         cli.push("--members", String(opts.members), "--depth", String(opts.depth), "--ticks", String(opts.ticks));
         if (opts.msg || opts.arg1) cli.push("--msg", opts.msg || opts.arg1);
@@ -146,6 +163,24 @@ function main() {
     if (opts.cmd === "slope") {
       const rep = run_slope(opts.scale);
       emit(rep, opts.jsonCompact);
+      return;
+    }
+    if (opts.cmd === "acoustic-proof") {
+      const rep = run_acoustic_proof(opts.arg1 ? Number(opts.arg1) : opts.turns);
+      emit(rep, opts.jsonCompact);
+      if (rep.status !== "pass") process.exit(1);
+      return;
+    }
+    if (opts.cmd === "swirl-4d") {
+      const rep = run_swirl_4d({
+        ticks: opts.ticksExplicit ? opts.ticks : 64,
+        sx: BigInt(opts.sx),
+        sy: BigInt(opts.sy),
+        sz: BigInt(opts.sz),
+        sw: BigInt(opts.sw),
+      });
+      emit(rep, opts.jsonCompact);
+      if (rep.status !== "pass") process.exit(1);
       return;
     }
     if (opts.cmd === "pod-proof") {

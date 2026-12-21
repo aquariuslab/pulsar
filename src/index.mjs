@@ -400,3 +400,85 @@ export function render_form_svg(plateBytes) {
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#ffffff"/>${circles.join("")}</svg>`;
 }
+
+
+export function run_acoustic_proof(turns = 8, wasmPath) {
+  const rt = load_pulsar_wasm(wasmPath);
+  const ex = rt.exports;
+  const t0 = performance.now();
+  const h = BigInt.asUintN(64, ex.pulsar_acoustic_dialogue_proof(
+    0x7c452f59 >>> 0, 0x49969fa6 >>> 0, 0xc6da9ed4 >>> 0, 0x8848a178 >>> 0, turns >>> 0,
+  ));
+  const dt = performance.now() - t0;
+  const ptr = ex.pulsar_acoustic_report_ptr();
+  const dv = new DataView(rt.memory.buffer, ptr, 96);
+  const u32 = (o) => dv.getUint32(o, true);
+  const ok = u32(0) === 1 && h !== 0n && u32(68) === 0;
+  return {
+    status: ok ? "pass" : "fail",
+    backend: "wasm32-simd128",
+    elapsed_ms: Number(dt.toFixed(3)),
+    frames_encoded: u32(4),
+    vowel_pure_frames: u32(8),
+    consonant_frames: u32(12),
+    dialogue_turns: u32(16),
+    text_tokens_used: u32(68),
+    trig_energy_ppm: u32(72),
+    grp1_plate_bytes: u32(20),
+    grp1_points: u32(24),
+    grp1_finders_ok: u32(28),
+    grp1_rs_healed: u32(32),
+    raw_text_refused: u32(36),
+    plaintext_leaks: u32(40),
+    peel_reattach_errors: u32(44),
+    phase_conserve_errors: u32(48),
+    dialogue_rewind_errors: u32(52),
+    pbit_rewind_errors: u32(56),
+    pbit_slab_start: u32(60),
+    pbit_slab_end: u32(64),
+    dialogue_hash: hex64(dv.getBigUint64(80, true)),
+    reply_pcm_hash: hex64(dv.getBigUint64(88, true)),
+  };
+}
+
+export function run_swirl_4d({
+  ticks = 64,
+  sx = 0x7c452f5949969fa6n,
+  sy = 0x36414b3d5c5991ffn,
+  sz = 0xb48e40da646be423n,
+  sw = 0x4d1bea74b4c9d30an,
+} = {}, wasmPath) {
+  const rt = load_pulsar_wasm(wasmPath);
+  const t0 = performance.now();
+  const h = BigInt.asUintN(
+    64,
+    rt.exports.pulsar_swirl_4d_manifold(
+      ticks >>> 0, BigInt(sx), BigInt(sy), BigInt(sz), BigInt(sw),
+    ),
+  );
+  const dt = performance.now() - t0;
+  const ptr = rt.exports.pulsar_swirl_4d_report_ptr();
+  const dv = new DataView(rt.memory.buffer, ptr, 88);
+  const ok = h !== 0n && dv.getUint32(0, true) === 1;
+  return {
+    status: ok ? "pass" : "fail",
+    backend: "wasm32-simd128",
+    elapsed_ms: Number(dt.toFixed(3)),
+    ticks_run: dv.getUint32(4, true),
+    planes_per_tick: dv.getUint32(8, true),
+    phase_conserve_errors: dv.getUint32(12, true),
+    swirl_rewind_errors: dv.getUint32(16, true),
+    pbit_rewind_errors: dv.getUint32(20, true),
+    pbit_slab_start: dv.getUint32(24, true),
+    pbit_slab_end: dv.getUint32(28, true),
+    grp1_plate_bytes: dv.getUint32(32, true),
+    grp1_finders_ok: dv.getUint32(36, true),
+    grp1_rs_healed: dv.getUint32(40, true),
+    raw_text_refused: dv.getUint32(44, true),
+    plaintext_leaks: dv.getUint32(48, true),
+    total_phase_init: Number(dv.getBigInt64(56, true)),
+    total_phase_final: Number(dv.getBigInt64(64, true)),
+    swirl_hash: hex64(dv.getBigUint64(72, true)),
+    plate_digest: hex64(dv.getBigUint64(80, true)),
+  };
+}
