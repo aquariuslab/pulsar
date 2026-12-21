@@ -18,7 +18,11 @@
       "intent_header.lean",
       "highwayman_spec.lean",
       "round_form_spec.lean",
-      "pulsar_spec.lean"
+      "pulsar_spec.lean",
+      "recursive_prime_rewind.lean",
+      "untraining.lean",
+      "acoustic_language.lean",
+      "manifold_4d_swirl.lean"
     ],
     "required_theorems": [
       "valid_cert_zero_work",
@@ -36,7 +40,17 @@
       "pulsar_shannon_boundary_exact",
       "pulsar_constant_resident_slab",
       "pulsar_hosted_trig_n2_fold_exact",
-      "pulsar_orion_jeans_equilibrium"
+      "pulsar_orion_jeans_equilibrium",
+      "formant_phase_in_zm",
+      "discrete_tokenizer_collapses_phases",
+      "consonant_boundary_peel_reattach_exact",
+      "acoustic_grp1_plate_sealed",
+      "harmonic_dialogue_rewind_exact",
+      "harmonic_dialogue_preserves_confinement",
+      "recursive_prime_rewind_exact",
+      "peel_reattach_exact",
+      "swirl_4d_conserves_phase",
+      "swirl_4d_trajectory_exact_rewind"
     ],
     "allowed_axioms": [
       "propext",
@@ -52,7 +66,11 @@
     "pulsar_resident_slab_bytes",
     "pulsar_fold_hosted_layer",
     "pulsar_grp1_exchange",
-    "pulsar_selftest"
+    "pulsar_selftest",
+    "pulsar_acoustic_encode_frame",
+    "pulsar_acoustic_decode_frame",
+    "pulsar_acoustic_dialogue_proof",
+    "pulsar_swirl_4d_manifold"
   ],
   "forbidden_patterns": [
     "\\bforce(?:Js)?Fallback\\b",

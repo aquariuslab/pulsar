@@ -244,6 +244,62 @@ static int pulsar_cmd_form_decode(const char *hex) {
     return 0;
 }
 
+
+static int pulsar_cmd_acoustic_proof(uint32_t turns) {
+    double t0 = pulsar_now_ms();
+    uint64_t h = pulsar_acoustic_dialogue_proof(
+        0x7c452f59u, 0x49969fa6u, 0xc6da9ed4u, 0x8848a178u, turns
+    );
+    double dt = pulsar_now_ms() - t0;
+    pulsar_acoustic_report_t *r = pulsar_acoustic_report_ptr();
+    bool ok = (r->ok == 1u && h != 0ULL && r->text_tokens_used == 0u);
+    printf("{\"status\":\"%s\",\"backend\":\"native-c11\",\"elapsed_ms\":%.3f,"
+           "\"frames_encoded\":%u,\"vowel_pure_frames\":%u,\"consonant_frames\":%u,"
+           "\"dialogue_turns\":%u,\"text_tokens_used\":%u,\"trig_energy_ppm\":%u,"
+           "\"grp1_plate_bytes\":%u,\"grp1_points\":%u,\"grp1_finders_ok\":%u,"
+           "\"grp1_rs_healed\":%u,\"raw_text_refused\":%u,\"plaintext_leaks\":%u,"
+           "\"peel_reattach_errors\":%u,\"phase_conserve_errors\":%u,"
+           "\"dialogue_rewind_errors\":%u,\"pbit_rewind_errors\":%u,"
+           "\"pbit_slab_start\":%u,\"pbit_slab_end\":%u,"
+           "\"dialogue_hash\":\"0x%016llx\",\"reply_pcm_hash\":\"0x%016llx\"}\n",
+           ok ? "pass" : "fail", dt,
+           r->frames_encoded, r->vowel_pure_frames, r->consonant_frames,
+           r->dialogue_turns, r->text_tokens_used, r->trig_energy_ppm,
+           r->grp1_plate_bytes, r->grp1_point_count, r->grp1_finders_ok,
+           r->grp1_rs_healed, r->raw_text_refused, r->plaintext_leaks,
+           r->peel_reattach_errors, r->phase_conserve_errors,
+           r->dialogue_rewind_errors, r->pbit_rewind_errors,
+           r->pbit_slab_start, r->pbit_slab_end,
+           (unsigned long long)r->dialogue_hash, (unsigned long long)r->reply_pcm_hash);
+    return ok ? 0 : 1;
+}
+
+
+static int pulsar_cmd_swirl_4d(uint32_t ticks, uint64_t sx, uint64_t sy, uint64_t sz, uint64_t sw) {
+    double t0 = pulsar_now_ms();
+    uint64_t h = pulsar_swirl_4d_manifold(ticks, sx, sy, sz, sw);
+    double dt = pulsar_now_ms() - t0;
+    pulsar_swirl_4d_report_t *r = pulsar_swirl_4d_report_ptr();
+    bool ok = (h != 0ULL && r->ok == 1u);
+    printf("{\"status\":\"%s\",\"backend\":\"native-c11\",\"elapsed_ms\":%.3f,"
+           "\"ticks_run\":%u,\"planes_per_tick\":%u,"
+           "\"phase_conserve_errors\":%u,\"swirl_rewind_errors\":%u,\"pbit_rewind_errors\":%u,"
+           "\"pbit_slab_start\":%u,\"pbit_slab_end\":%u,"
+           "\"grp1_plate_bytes\":%u,\"grp1_finders_ok\":%u,\"grp1_rs_healed\":%u,"
+           "\"raw_text_refused\":%u,\"plaintext_leaks\":%u,"
+           "\"total_phase_init\":%lld,\"total_phase_final\":%lld,"
+           "\"swirl_hash\":\"0x%016llx\",\"plate_digest\":\"0x%016llx\"}\n",
+           ok ? "pass" : "fail", dt,
+           r->ticks_run, r->planes_per_tick,
+           r->phase_conserve_errors, r->swirl_rewind_errors, r->pbit_rewind_errors,
+           r->pbit_slab_start, r->pbit_slab_end,
+           r->grp1_plate_bytes, r->grp1_finders_ok, r->grp1_rs_healed,
+           r->raw_text_refused, r->plaintext_leaks,
+           (long long)r->total_phase_init, (long long)r->total_phase_final,
+           (unsigned long long)r->swirl_hash, (unsigned long long)r->plate_digest);
+    return ok ? 0 : 1;
+}
+
 int main(int argc, char **argv) {
     const char *cmd = (argc >= 2) ? argv[1] : "verify";
     uint32_t scale_iters = 100u;
@@ -251,6 +307,12 @@ int main(int argc, char **argv) {
     uint32_t ticks = 10000u;
     uint32_t members = 24u;
     uint32_t depth = 42u;
+    uint32_t turns_opt = 0u;
+    uint32_t ticks_explicit = 0u;
+    uint64_t sx = 0x7c452f5949969fa6ULL;
+    uint64_t sy = 0x36414b3d5c5991ffULL;
+    uint64_t sz = 0xb48e40da646be423ULL;
+    uint64_t sw = 0x4d1bea74b4c9d30aULL;
     const char *msg = "we arrive in silence, sovereign and whole, beyond the wire and beyond time";
     const char *arg1 = NULL;
 
@@ -260,6 +322,17 @@ int main(int argc, char **argv) {
             scale_iters = (uint32_t)(scale & 0xffffffffULL);
         } else if ((strcmp(argv[i], "--ticks") == 0 || strcmp(argv[i], "--iters") == 0) && i + 1 < argc) {
             ticks = (uint32_t)strtoul(argv[++i], NULL, 10);
+            ticks_explicit = 1u;
+        } else if (strcmp(argv[i], "--turns") == 0 && i + 1 < argc) {
+            turns_opt = (uint32_t)strtoul(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--sx") == 0 && i + 1 < argc) {
+            sx = strtoull(argv[++i], NULL, 0);
+        } else if (strcmp(argv[i], "--sy") == 0 && i + 1 < argc) {
+            sy = strtoull(argv[++i], NULL, 0);
+        } else if (strcmp(argv[i], "--sz") == 0 && i + 1 < argc) {
+            sz = strtoull(argv[++i], NULL, 0);
+        } else if (strcmp(argv[i], "--sw") == 0 && i + 1 < argc) {
+            sw = strtoull(argv[++i], NULL, 0);
         } else if (strcmp(argv[i], "--members") == 0 && i + 1 < argc) {
             members = (uint32_t)strtoul(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--depth") == 0 && i + 1 < argc) {
@@ -283,6 +356,13 @@ int main(int argc, char **argv) {
     if (strcmp(cmd, "pod-proof") == 0) {
         return pulsar_cmd_pod_proof(members, depth, ticks, arg1 ? arg1 : msg);
     }
+    if (strcmp(cmd, "acoustic-proof") == 0) {
+        uint32_t turns = (turns_opt > 0u) ? turns_opt : ((arg1 && atoi(arg1) > 0) ? (uint32_t)atoi(arg1) : 8u);
+        return pulsar_cmd_acoustic_proof(turns);
+    }
+    if (strcmp(cmd, "swirl-4d") == 0) {
+        return pulsar_cmd_swirl_4d(ticks_explicit ? ticks : 64u, sx, sy, sz, sw);
+    }
     if (strcmp(cmd, "form-encode") == 0) {
         return pulsar_cmd_form_encode(arg1 ? arg1 : msg);
     }
@@ -294,6 +374,6 @@ int main(int argc, char **argv) {
         return pulsar_cmd_form_decode(arg1);
     }
 
-    fprintf(stderr, "usage: pulsar <verify|bench|slope|pod-proof|form-encode|form-decode> [options]\n");
+    fprintf(stderr, "usage: pulsar <verify|bench|slope|pod-proof|acoustic-proof|swirl-4d|form-encode|form-decode> [options]\n");
     return 2;
 }
