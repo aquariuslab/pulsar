@@ -300,6 +300,66 @@ static int pulsar_cmd_swirl_4d(uint32_t ticks, uint64_t sx, uint64_t sy, uint64_
     return ok ? 0 : 1;
 }
 
+static int pulsar_cmd_qbit_proof(int32_t sa, int32_t sb, int32_t so) {
+    double t0 = pulsar_now_ms();
+    uint64_t h = pulsar_qbit_longitudinal_proof(sa, sb, so);
+    double dt = pulsar_now_ms() - t0;
+    pulsar_qbit_report_t *r = pulsar_qbit_report_ptr();
+    bool ok = (h != 0ULL && r->ok == 1u && r->rewind_errors == 0u &&
+               r->exterior_history_bytes == 0u && r->cavity_bytes == PULSAR_QBIT_CAVITY_BYTES);
+    printf("{\"status\":\"%s\",\"backend\":\"native-c11\",\"elapsed_ms\":%.3f,"
+           "\"cavity_bytes\":%u,\"particle_count\":%u,\"capacity_slots\":%u,"
+           "\"rank_initial\":%u,\"rank_coupled\":%u,\"rank_final\":%u,"
+           "\"clock_a\":%d,\"clock_b\":%d,\"clock_outer\":%d,"
+           "\"steps_requested\":%u,\"mesh_even_ok\":%u,\"mesh_odd_ok\":%u,"
+           "\"rewind_errors\":%u,\"exterior_history_bytes\":%u,\"pbit_slab_bytes\":%u,"
+           "\"logical_radix_per_side\":%llu,"
+           "\"cavity_hash_forward\":\"0x%016llx\",\"cavity_hash_rewind\":\"0x%016llx\"}\n",
+           ok ? "pass" : "fail", dt,
+           r->cavity_bytes, r->particle_count, r->capacity_slots,
+           r->rank_initial, r->rank_coupled, r->rank_final,
+           r->clock_a, r->clock_b, r->clock_outer,
+           r->steps_requested, r->mesh_even_ok, r->mesh_odd_ok,
+           r->rewind_errors, r->exterior_history_bytes, r->pbit_slab_bytes,
+           (unsigned long long)r->logical_radix_per_side,
+           (unsigned long long)r->cavity_hash_forward,
+           (unsigned long long)r->cavity_hash_rewind);
+    return ok ? 0 : 1;
+}
+
+static int pulsar_cmd_zkqx_exchange(const char *msg) {
+    size_t mlen = msg ? strlen(msg) : 0u;
+    if (mlen > 480u) mlen = 480u;
+    if (mlen > 0u) {
+        memcpy(pulsar_in_msg_ptr(), msg, mlen);
+    }
+    double t0 = pulsar_now_ms();
+    uint64_t h = pulsar_zkqx_wire_exchange((uint32_t)mlen);
+    double dt = pulsar_now_ms() - t0;
+    pulsar_zkqx_report_t *r = pulsar_zkqx_report_ptr();
+    bool ok = (h != 0ULL && r->ok == 1u && r->one_bit_per_bit_ok == 1u &&
+               r->roundtrip_errors == 0u && r->grp1_decode_ok == 1u &&
+               r->negative_control_ok == 1u && r->isolated_view_match == 1u &&
+               r->rewind_errors == 0u);
+    printf("{\"status\":\"%s\",\"backend\":\"native-c11\",\"elapsed_ms\":%.3f,"
+           "\"qbit_cavity_bytes\":%u,\"payload_bytes\":%u,\"grp1_plate_bytes\":%u,"
+           "\"wire_bytes\":%u,\"one_bit_per_bit_ok\":%u,\"wire_diff_bytes\":%u,"
+           "\"roundtrip_errors\":%u,\"grp1_decode_ok\":%u,\"negative_control_ok\":%u,"
+           "\"isolated_view_match\":%u,\"compact_receipt_bytes\":%u,\"bound_receipt_bytes\":%u,"
+           "\"rewind_errors\":%u,\"wire_digest\":\"0x%016llx\","
+           "\"statement_digest\":\"0x%016llx\",\"exit_digest\":\"0x%016llx\","
+           "\"exit_message\":\"%s\"}\n",
+           ok ? "pass" : "fail", dt,
+           r->qbit_cavity_bytes, r->payload_bytes, r->grp1_plate_bytes,
+           r->wire_bytes, r->one_bit_per_bit_ok, r->wire_diff_bytes,
+           r->roundtrip_errors, r->grp1_decode_ok, r->negative_control_ok,
+           r->isolated_view_match, r->compact_receipt_bytes, r->bound_receipt_bytes,
+           r->rewind_errors, (unsigned long long)r->wire_digest,
+           (unsigned long long)r->statement_digest, (unsigned long long)r->exit_digest,
+           (const char *)pulsar_exit_msg_ptr());
+    return ok ? 0 : 1;
+}
+
 int main(int argc, char **argv) {
     const char *cmd = (argc >= 2) ? argv[1] : "verify";
     uint32_t scale_iters = 100u;
@@ -313,8 +373,12 @@ int main(int argc, char **argv) {
     uint64_t sy = 0x36414b3d5c5991ffULL;
     uint64_t sz = 0xb48e40da646be423ULL;
     uint64_t sw = 0x4d1bea74b4c9d30aULL;
+    int32_t sa = 10000003;
+    int32_t sb = -7000001;
+    int32_t so = 10000001;
     const char *msg = "we arrive in silence, sovereign and whole, beyond the wire and beyond time";
     const char *arg1 = NULL;
+    int msg_explicit = 0;
 
     for (int i = 2; i < argc; ++i) {
         if (strcmp(argv[i], "--scale") == 0 && i + 1 < argc) {
@@ -333,12 +397,19 @@ int main(int argc, char **argv) {
             sz = strtoull(argv[++i], NULL, 0);
         } else if (strcmp(argv[i], "--sw") == 0 && i + 1 < argc) {
             sw = strtoull(argv[++i], NULL, 0);
+        } else if (strcmp(argv[i], "--sa") == 0 && i + 1 < argc) {
+            sa = (int32_t)strtol(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--sb") == 0 && i + 1 < argc) {
+            sb = (int32_t)strtol(argv[++i], NULL, 10);
+        } else if (strcmp(argv[i], "--so") == 0 && i + 1 < argc) {
+            so = (int32_t)strtol(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--members") == 0 && i + 1 < argc) {
             members = (uint32_t)strtoul(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--depth") == 0 && i + 1 < argc) {
             depth = (uint32_t)strtoul(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--msg") == 0 && i + 1 < argc) {
             msg = argv[++i];
+            msg_explicit = 1;
         } else if (argv[i][0] != '-' && !arg1) {
             arg1 = argv[i];
         }
@@ -363,6 +434,12 @@ int main(int argc, char **argv) {
     if (strcmp(cmd, "swirl-4d") == 0) {
         return pulsar_cmd_swirl_4d(ticks_explicit ? ticks : 64u, sx, sy, sz, sw);
     }
+    if (strcmp(cmd, "qbit-proof") == 0) {
+        return pulsar_cmd_qbit_proof(sa, sb, so);
+    }
+    if (strcmp(cmd, "zkqx-exchange") == 0) {
+        return pulsar_cmd_zkqx_exchange(arg1 ? arg1 : (msg_explicit ? msg : NULL));
+    }
     if (strcmp(cmd, "form-encode") == 0) {
         return pulsar_cmd_form_encode(arg1 ? arg1 : msg);
     }
@@ -374,6 +451,6 @@ int main(int argc, char **argv) {
         return pulsar_cmd_form_decode(arg1);
     }
 
-    fprintf(stderr, "usage: pulsar <verify|bench|slope|pod-proof|acoustic-proof|swirl-4d|form-encode|form-decode> [options]\n");
+    fprintf(stderr, "usage: pulsar <verify|bench|slope|pod-proof|acoustic-proof|swirl-4d|qbit-proof|zkqx-exchange|form-encode|form-decode> [options]\n");
     return 2;
 }

@@ -22,7 +22,8 @@
       "recursive_prime_rewind.lean",
       "untraining.lean",
       "acoustic_language.lean",
-      "manifold_4d_swirl.lean"
+      "manifold_4d_swirl.lean",
+      "qbit_zkqx_bridge.lean"
     ],
     "required_theorems": [
       "valid_cert_zero_work",
@@ -50,7 +51,13 @@
       "recursive_prime_rewind_exact",
       "peel_reattach_exact",
       "swirl_4d_conserves_phase",
-      "swirl_4d_trajectory_exact_rewind"
+      "swirl_4d_trajectory_exact_rewind",
+      "pulsar_qbit_cavity_size_exact",
+      "pulsar_qbit_cavity_confined",
+      "pulsar_qbit_o1_clock_law",
+      "pulsar_qbit_rank_and_mesh",
+      "pulsar_zkqx_wire_bijection",
+      "pulsar_zkqx_isolated_and_sealed"
     ],
     "allowed_axioms": [
       "propext",
@@ -70,7 +77,11 @@
     "pulsar_acoustic_encode_frame",
     "pulsar_acoustic_decode_frame",
     "pulsar_acoustic_dialogue_proof",
-    "pulsar_swirl_4d_manifold"
+    "pulsar_swirl_4d_manifold",
+    "pulsar_qbit_longitudinal_proof",
+    "pulsar_zkqx_phase_encode",
+    "pulsar_zkqx_phase_decode",
+    "pulsar_zkqx_wire_exchange"
   ],
   "forbidden_patterns": [
     "\\bforce(?:Js)?Fallback\\b",

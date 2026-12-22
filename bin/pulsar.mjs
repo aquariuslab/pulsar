@@ -19,9 +19,11 @@ import {
   run_acoustic_proof,
   run_bench,
   run_pod_proof,
+  run_qbit_proof,
   run_slope,
   run_swirl_4d,
   run_verify,
+  run_zkqx_exchange,
 } from "../src/index.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,6 +43,9 @@ function parse_args(argv) {
   let sy = "0x36414b3d5c5991ff";
   let sz = "0xb48e40da646be423";
   let sw = "0x4d1bea74b4c9d30a";
+  let sa = 10000003;
+  let sb = -7000001;
+  let so = 10000001;
   let msg = "";
   let useWasm = false;
   let jsonCompact = false;
@@ -55,6 +60,9 @@ function parse_args(argv) {
     else if (a === "--sy" && i + 1 < args.length) sy = args[++i];
     else if (a === "--sz" && i + 1 < args.length) sz = args[++i];
     else if (a === "--sw" && i + 1 < args.length) sw = args[++i];
+    else if (a === "--sa" && i + 1 < args.length) sa = Number(args[++i]);
+    else if (a === "--sb" && i + 1 < args.length) sb = Number(args[++i]);
+    else if (a === "--so" && i + 1 < args.length) so = Number(args[++i]);
     else if (a === "--members" && i + 1 < args.length) members = Number(args[++i]);
     else if (a === "--depth" && i + 1 < args.length) depth = Number(args[++i]);
     else if (a === "--msg" && i + 1 < args.length) msg = args[++i];
@@ -66,7 +74,7 @@ function parse_args(argv) {
   if (cmd !== "help" && positional.length > 0) {
     cmd = positional[0].toLowerCase();
   }
-  return { cmd, arg1: positional[1] || "", scale, ticks, ticksExplicit, turns, sx, sy, sz, sw, members, depth, msg, useWasm, jsonCompact };
+  return { cmd, arg1: positional[1] || "", scale, ticks, ticksExplicit, turns, sx, sy, sz, sw, sa, sb, so, members, depth, msg, useWasm, jsonCompact };
 }
 
 function has_native() {
@@ -105,6 +113,7 @@ function main() {
 
   const supported = [
     "verify", "selftest", "bench", "slope", "pod-proof", "acoustic-proof", "swirl-4d",
+    "qbit-proof", "zkqx-exchange",
     "form-encode", "form-decode", "form-verify", "form-svg",
   ];
   if (!supported.includes(opts.cmd)) {
@@ -135,6 +144,10 @@ function main() {
         cli.push("--turns", String(opts.arg1 ? Number(opts.arg1) : opts.turns));
       } else if (opts.cmd === "swirl-4d") {
         cli.push("--ticks", String(opts.ticksExplicit ? opts.ticks : 64), "--sx", opts.sx, "--sy", opts.sy, "--sz", opts.sz, "--sw", opts.sw);
+      } else if (opts.cmd === "qbit-proof") {
+        cli.push("--sa", String(opts.sa), "--sb", String(opts.sb), "--so", String(opts.so));
+      } else if (opts.cmd === "zkqx-exchange") {
+        if (opts.msg || opts.arg1) cli.push("--msg", opts.msg || opts.arg1);
       } else if (opts.cmd === "pod-proof") {
         cli.push("--members", String(opts.members), "--depth", String(opts.depth), "--ticks", String(opts.ticks));
         if (opts.msg || opts.arg1) cli.push("--msg", opts.msg || opts.arg1);
@@ -179,6 +192,18 @@ function main() {
         sz: BigInt(opts.sz),
         sw: BigInt(opts.sw),
       });
+      emit(rep, opts.jsonCompact);
+      if (rep.status !== "pass") process.exit(1);
+      return;
+    }
+    if (opts.cmd === "qbit-proof") {
+      const rep = run_qbit_proof({ sa: opts.sa, sb: opts.sb, so: opts.so });
+      emit(rep, opts.jsonCompact);
+      if (rep.status !== "pass") process.exit(1);
+      return;
+    }
+    if (opts.cmd === "zkqx-exchange") {
+      const rep = run_zkqx_exchange({ message: opts.msg || opts.arg1 || "" });
       emit(rep, opts.jsonCompact);
       if (rep.status !== "pass") process.exit(1);
       return;

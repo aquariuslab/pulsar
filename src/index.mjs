@@ -482,3 +482,90 @@ export function run_swirl_4d({
     plate_digest: hex64(dv.getBigUint64(80, true)),
   };
 }
+
+export function run_qbit_proof({
+  sa = 10000003,
+  sb = -7000001,
+  so = 10000001,
+} = {}, wasmPath) {
+  const rt = load_pulsar_wasm(wasmPath);
+  const t0 = performance.now();
+  const h = BigInt.asUintN(
+    64,
+    rt.exports.pulsar_qbit_longitudinal_proof(sa | 0, sb | 0, so | 0),
+  );
+  const dt = performance.now() - t0;
+  const ptr = rt.exports.pulsar_qbit_report_ptr();
+  const dv = new DataView(rt.memory.buffer, ptr, 88);
+  const ok = h !== 0n && dv.getUint32(0, true) === 1 && dv.getUint32(52, true) === 0;
+  return {
+    status: ok ? "pass" : "fail",
+    backend: "wasm32-simd128",
+    elapsed_ms: Number(dt.toFixed(3)),
+    cavity_bytes: dv.getUint32(4, true),
+    particle_count: dv.getUint32(8, true),
+    capacity_slots: dv.getUint32(12, true),
+    rank_initial: dv.getUint32(16, true),
+    rank_coupled: dv.getUint32(20, true),
+    rank_final: dv.getUint32(24, true),
+    clock_a: dv.getInt32(28, true),
+    clock_b: dv.getInt32(32, true),
+    clock_outer: dv.getInt32(36, true),
+    steps_requested: dv.getUint32(40, true),
+    mesh_even_ok: dv.getUint32(44, true),
+    mesh_odd_ok: dv.getUint32(48, true),
+    rewind_errors: dv.getUint32(52, true),
+    exterior_history_bytes: dv.getUint32(56, true),
+    pbit_slab_bytes: dv.getUint32(60, true),
+    logical_radix_per_side: Number(dv.getBigUint64(64, true)),
+    cavity_hash_forward: hex64(dv.getBigUint64(72, true)),
+    cavity_hash_rewind: hex64(dv.getBigUint64(80, true)),
+    wasm_bytes: rt.wasm_bytes,
+    wasm_imports: rt.import_count,
+  };
+}
+
+export function run_zkqx_exchange({ message = "" } = {}, wasmPath) {
+  const rt = load_pulsar_wasm(wasmPath);
+  const ex = rt.exports;
+  const mem = new Uint8Array(rt.memory.buffer);
+  let mlen = 0;
+  if (message) {
+    const enc = new TextEncoder().encode(message).subarray(0, 480);
+    mem.set(enc, ex.pulsar_in_msg_ptr());
+    mlen = enc.length;
+  }
+  const t0 = performance.now();
+  const h = BigInt.asUintN(64, ex.pulsar_zkqx_wire_exchange(mlen >>> 0));
+  const dt = performance.now() - t0;
+  const ptr = ex.pulsar_zkqx_report_ptr();
+  const dv = new DataView(rt.memory.buffer, ptr, 80);
+  const payload_bytes = dv.getUint32(8, true);
+  const exitPtr = ex.pulsar_exit_msg_ptr();
+  const exit_message = new TextDecoder().decode(mem.subarray(exitPtr, exitPtr + payload_bytes));
+  const ok = h !== 0n && dv.getUint32(0, true) === 1;
+  return {
+    status: ok ? "pass" : "fail",
+    backend: "wasm32-simd128",
+    elapsed_ms: Number(dt.toFixed(3)),
+    qbit_cavity_bytes: dv.getUint32(4, true),
+    payload_bytes,
+    grp1_plate_bytes: dv.getUint32(12, true),
+    wire_bytes: dv.getUint32(16, true),
+    one_bit_per_bit_ok: dv.getUint32(20, true),
+    wire_diff_bytes: dv.getUint32(24, true),
+    roundtrip_errors: dv.getUint32(28, true),
+    grp1_decode_ok: dv.getUint32(32, true),
+    negative_control_ok: dv.getUint32(36, true),
+    isolated_view_match: dv.getUint32(40, true),
+    compact_receipt_bytes: dv.getUint32(44, true),
+    bound_receipt_bytes: dv.getUint32(48, true),
+    rewind_errors: dv.getUint32(52, true),
+    wire_digest: hex64(dv.getBigUint64(56, true)),
+    statement_digest: hex64(dv.getBigUint64(64, true)),
+    exit_digest: hex64(dv.getBigUint64(72, true)),
+    exit_message,
+    wasm_bytes: rt.wasm_bytes,
+    wasm_imports: rt.import_count,
+  };
+}

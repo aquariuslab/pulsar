@@ -59,6 +59,9 @@ extern "C" {
 
 #define PULSAR_PBIT_SLAB_EXPECTED   237600u
 #define PULSAR_HWM_ARENA_EXPECTED   34520u
+#define PULSAR_QBIT_CAVITY_BYTES    4096u
+#define PULSAR_ZKQX_COMPACT_RECEIPT 64u
+#define PULSAR_ZKQX_BOUND_RECEIPT   96u
 
 #define PULSAR_ACOUSTIC_MAGIC       0x314d5a41u /* "AZM1" le: native z_m acoustic formant frame */
 #define PULSAR_SWIRL_4D_MAGIC       0x44345753u /* "SW4D" le: 6-plane 4d cyonic cymatic swirl */
@@ -272,6 +275,50 @@ typedef struct {
 } pulsar_swirl_4d_report_t;
 PULSAR_STATIC_ASSERT(sizeof(pulsar_swirl_4d_report_t) == 88, "pulsar_swirl_4d_report_t must be 88 b");
 
+typedef struct {
+    uint32_t ok;
+    uint32_t cavity_bytes;
+    uint32_t particle_count;
+    uint32_t capacity_slots;
+    uint32_t rank_initial;
+    uint32_t rank_coupled;
+    uint32_t rank_final;
+    int32_t  clock_a;
+    int32_t  clock_b;
+    int32_t  clock_outer;
+    uint32_t steps_requested;
+    uint32_t mesh_even_ok;
+    uint32_t mesh_odd_ok;
+    uint32_t rewind_errors;
+    uint32_t exterior_history_bytes;
+    uint32_t pbit_slab_bytes;
+    uint64_t logical_radix_per_side;
+    uint64_t cavity_hash_forward;
+    uint64_t cavity_hash_rewind;
+} pulsar_qbit_report_t;
+PULSAR_STATIC_ASSERT(sizeof(pulsar_qbit_report_t) == 88, "pulsar_qbit_report_t must be 88 b");
+
+typedef struct {
+    uint32_t ok;
+    uint32_t qbit_cavity_bytes;
+    uint32_t payload_bytes;
+    uint32_t grp1_plate_bytes;
+    uint32_t wire_bytes;
+    uint32_t one_bit_per_bit_ok;
+    uint32_t wire_diff_bytes;
+    uint32_t roundtrip_errors;
+    uint32_t grp1_decode_ok;
+    uint32_t negative_control_ok;
+    uint32_t isolated_view_match;
+    uint32_t compact_receipt_bytes;
+    uint32_t bound_receipt_bytes;
+    uint32_t rewind_errors;
+    uint64_t wire_digest;
+    uint64_t statement_digest;
+    uint64_t exit_digest;
+} pulsar_zkqx_report_t;
+PULSAR_STATIC_ASSERT(sizeof(pulsar_zkqx_report_t) == 80, "pulsar_zkqx_report_t must be 80 b");
+
 /* ============================================================================
  * 3. public freestanding api (native c11 + 0-import wasm32-simd128)
  * ============================================================================ */
@@ -385,6 +432,20 @@ PULSAR_EXPORT uint64_t pulsar_swirl_4d_manifold(
 );
 
 PULSAR_EXPORT pulsar_swirl_4d_report_t *pulsar_swirl_4d_report_ptr(void);
+
+/* qbit 4096-byte pass-h longitudinal a-mode + o(1) signed 28-bit clock transport */
+PULSAR_EXPORT uint64_t pulsar_qbit_longitudinal_proof(
+    int32_t steps_a,
+    int32_t steps_b,
+    int32_t steps_outer
+);
+PULSAR_EXPORT pulsar_qbit_report_t *pulsar_qbit_report_ptr(void);
+
+/* zkqx 1-bit-per-bit differential qbit phase wire codec over authenticated grp1 lateral line */
+PULSAR_EXPORT int32_t pulsar_zkqx_phase_encode(uint8_t *data, size_t len);
+PULSAR_EXPORT int32_t pulsar_zkqx_phase_decode(uint8_t *data, size_t len);
+PULSAR_EXPORT uint64_t pulsar_zkqx_wire_exchange(uint32_t msg_len);
+PULSAR_EXPORT pulsar_zkqx_report_t *pulsar_zkqx_report_ptr(void);
 
 #ifdef __cplusplus
 }
