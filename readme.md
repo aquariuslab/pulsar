@@ -52,15 +52,18 @@ pulsar pod-proof
 
 | quantity | verified value | contract |
 | --- | --- | --- |
-| lean `4.35.0` proof spine (`proofs/lean/`) | `14` modules, `130` theorems/lemmas, `137` `#print axioms` checks, `0` `sorry` | `pulsar_spec.lean` + companion spine, standard axioms (`propext`, `Classical.choice`, `Quot.sound`) |
-| full proof ledger (`proofs/lean/` + `paper/lean/`) | `42` files, `659` theorems/lemmas, `498` `#print axioms` | `aquarius 2.2.2` theorems a0 through a27 + `pulsar_spec.lean` |
-| freestanding `wasm/pulsar.wasm` | `156,115` bytes, `0` external imports | `-O0 == -O3 == wasm32-simd128` bit-exact (`selftest_hash = 0x4874bd72`) |
+| lean `4.35.0` proof tree (`proofs/lean/`) | `15` modules, `155` theorem and lemma entries, `143` `#print axioms` checks | `make lean` builds the modules with warnings treated as errors |
+| aquarius foundation (`paper/lean/`) | `32` files, `546` theorem and lemma entries, `394` `#print axioms` checks | aquarius `2.2.2`, theorems a0 through a27 |
+| both trees at `c9e639c` | `47` files, `701` theorem and lemma entries, `537` `#print axioms` checks | totals count entries by file. ten files occur byte for byte in both trees. |
+| freestanding `wasm/pulsar.wasm` | `183,457` bytes, `0` external imports | `make test` verified bit-exact parity across `-O0`, `-O3` and wasm with `selftest_hash = 0x0a283e72` |
 | logical manifold span / dyadic clones | `1,000,000` petabits (`10^21` bits) / `4,398,046,511,104` clones | `0` bytes base array allocated |
 | literal resident physical memory | `237,600` b `pbit` slab + `34,520` b `highwayman` arena | constant across `100` to `1,000,000` scale (`arena_ratio = 1.0000x`, `0` b disk writes) |
-| single-bit tamper refusals | `481/481` (`128/128` fold `imp-9`, `129/129` `pbit`, `224/224` `hwm`) | fail-closed verification across all carriers and seals |
+| single-bit tamper refusals | `480/480` (`128/128` fold `imp-9`, `128/128` `pbit`, `224/224` `hwm`) | fail-closed verification across all carriers and seals |
 | severed `120b` kinetic pod proof (`24` members, `depth=42`, `10k` ticks) | `trajectory_hash = 0x3c7dfa8875ed5b33` (`1.346 ms` native, `2.844 ms` wasm) | `110,171` quiet `n3a = 0` checks, `119,829` collisions, `0` momentum/phase/rewind errors |
 
 ## monograph and mathematical foundation
+
+the [published 1.0.0 release](https://github.com/aquariuslab/pulsar/tree/0db53aebb83324ff31d85c77280a76dac56b9aee) records `659` theorem and lemma entries in `42` files. its `136,604`-byte wasm module returned `0x4874bd72` and rejected `481/481` altered inputs, including `129` pbit probes. the table above reports the current tree and its `128` pbit probes.
 
 - flagship monograph: `docs/pulsar.md`, `docs/pulsar.tex`, `docs/pulsar.pdf`, and `citation.cff` (`v1.0.0`, doi `10.5281/zenodo.25465349`).
 - `aquarius 2.2.2` foundation paper: `paper/paper.tex`, `paper/paper.pdf`, `paper/citation.cff`, and `paper/lean/` (doi `10.5281/zenodo.25464866`, concept doi `10.5281/zenodo.24620018`).
