@@ -33,6 +33,18 @@ bin/pulsar: include/pulsar.h include/pbit_core.h include/highwayman.h include/qb
 	@mkdir -p bin
 	$(cc) $(cflags) $(core_src) src/pulsar_cli.c -o bin/pulsar.tmp && mv -f bin/pulsar.tmp bin/pulsar
 
+kimi-warm-unfold: bin/kimi_pulsar_warm_unfold
+
+bin/kimi_pulsar_warm_unfold: include/pulsar.h include/pbit_core.h include/highwayman.h include/qbit.h $(core_src) tools/kimi_pulsar_warm_unfold.c
+	@mkdir -p bin
+	$(cc) $(cflags) $(core_src) tools/kimi_pulsar_warm_unfold.c -ldl -lm -o bin/kimi_pulsar_warm_unfold.tmp && mv -f bin/kimi_pulsar_warm_unfold.tmp bin/kimi_pulsar_warm_unfold
+
+kimi-hosted-campaign: bin/kimi_pulsar_hosted_campaign
+
+bin/kimi_pulsar_hosted_campaign: include/pulsar.h include/pbit_core.h include/highwayman.h include/qbit.h $(core_src) tools/kimi_pulsar_hosted_campaign.c
+	@mkdir -p bin
+	$(cc) $(cflags) $(core_src) tools/kimi_pulsar_hosted_campaign.c -lpthread -ldl -lm -o bin/kimi_pulsar_hosted_campaign.tmp && mv -f bin/kimi_pulsar_hosted_campaign.tmp bin/kimi_pulsar_hosted_campaign
+
 wasm: wasm/pulsar.wasm
 
 wasm/pulsar.wasm: include/pulsar.h include/pbit_core.h include/highwayman.h include/qbit.h $(core_src)

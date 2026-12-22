@@ -57,6 +57,10 @@ extern "C" {
 #define PULSAR_N3A_TRIG_DELTA       2u
 #define PULSAR_N3A_DIRECT           3u
 
+#define PULSAR_FOLD_FLAG_V1_LEGACY          1u
+#define PULSAR_FOLD_FLAG_V2_NATIVE_CYMATIC  2u
+#define PULSAR_FOLD_FLAG_V2_HOSTED_H32_D4   3u
+
 #define PULSAR_PBIT_SLAB_EXPECTED   237600u
 #define PULSAR_HWM_ARENA_EXPECTED   34520u
 #define PULSAR_QBIT_CAVITY_BYTES    4096u
@@ -319,6 +323,21 @@ typedef struct {
 } pulsar_zkqx_report_t;
 PULSAR_STATIC_ASSERT(sizeof(pulsar_zkqx_report_t) == 80, "pulsar_zkqx_report_t must be 80 b");
 
+typedef struct {
+    uint32_t ok;
+    uint32_t dim;
+    uint32_t inner_ticks;
+    uint32_t tokens_touched;      /* Strictly 0 inside cymatic pod (Theorem A20!) */
+    uint32_t spikes_encoded;
+    uint32_t chords_encoded;
+    uint32_t compressed_bytes;
+    uint32_t pbit_slab_bytes;     /* Strictly 237,600 B invariant (Lean Theorem P4a!) */
+    uint32_t rewind_errors;
+    uint32_t cos_q16;             /* Reconstruction fidelity in Q16 (65536 = 1.0) */
+    uint64_t cymatic_digest;
+} pulsar_cymatic_thought_report_t;
+PULSAR_STATIC_ASSERT(sizeof(pulsar_cymatic_thought_report_t) == 48, "pulsar_cymatic_thought_report_t must be 48 b");
+
 /* ============================================================================
  * 3. public freestanding api (native c11 + 0-import wasm32-simd128)
  * ============================================================================ */
@@ -363,6 +382,39 @@ PULSAR_EXPORT int32_t pulsar_verify_hosted_layer(
     const uint8_t *folded_buf,
     size_t         folded_len,
     uint64_t       seed_key
+);
+
+/* Campaign P6: dual-mode cymatic v2 layer folding (native Z_m K=2 + Zeckendorf / hosted H_32 + pbit D_4) */
+PULSAR_EXPORT int32_t pulsar_fold_cymatic_v2(
+    uint32_t            layer_idx,
+    uint32_t            mode,
+    uint32_t            rows,
+    uint32_t            cols,
+    const float        *weights_f32,
+    uint64_t            seed_key,
+    uint8_t            *out_buf,
+    size_t              out_cap,
+    size_t             *out_written,
+    pulsar_imp9_seal_t *seal_out
+);
+
+PULSAR_EXPORT int32_t pulsar_unfold_cymatic_v2(
+    const uint8_t      *folded_buf,
+    size_t              folded_len,
+    uint64_t            seed_key,
+    float              *out_weights,
+    uint32_t            out_elem_cap,
+    pulsar_layer_hdr_t *hdr_out
+);
+
+/* Campaign P6: token-free cymatic inner-thought step strictly inside 237,600 B pbit vault */
+PULSAR_EXPORT int32_t pulsar_cymatic_thought_step(
+    const float                     *state_in,
+    uint32_t                         dim,
+    uint32_t                         inner_ticks,
+    uint64_t                         seed_key,
+    float                           *state_out,
+    pulsar_cymatic_thought_report_t *report_out
 );
 
 /* lateral-line highwayman grp1 form-locked geometric round-point exchange */

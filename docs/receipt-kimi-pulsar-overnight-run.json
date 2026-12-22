@@ -1,0 +1,107 @@
+{
+  "status": "COMPLETED",
+  "phase": "COMPLETED",
+  "updated_utc_epoch": 1797951172,
+  "elapsed_hours": 7.791,
+  "remaining_hours": 4.209,
+  "total_cycles": 96,
+  "hardware": {
+    "vram_used_mib": 6684.2,
+    "ssd240_free_gib": 201.23,
+    "pbit_resident_slab_bytes": 237600,
+    "hwm_arena_bytes": 34520,
+    "hdd_reads_total": 0,
+    "hot_disk_writes_total": 0
+  },
+  "global_membrane": {
+    "norms_done": 1,
+    "embed_rows_done": 163840,
+    "embed_rows_total": 163840,
+    "lm_head_rows_done": 163840,
+    "lm_head_rows_total": 163840,
+    "raw_mib": 8960.08,
+    "folded_mib": 665.94,
+    "compression_x": 13.455,
+    "mean_cos": 0.942539
+  },
+  "backbone_93l": {
+    "layers_done": 93,
+    "layers_total": 93,
+    "kda_layers_done": 69,
+    "kda_layers_total": 69,
+    "mla_layers_done": 24,
+    "mla_layers_total": 24,
+    "tensors_folded": 1552,
+    "raw_gib": 202.636,
+    "folded_gib": 15.061,
+    "compression_x": 13.454,
+    "mean_cos": 0.940438
+  },
+  "routed_experts_82432": {
+    "audited_imp9_total": 88320,
+    "imp9_ok_total": 88320,
+    "unique_target": 82432,
+    "audit_per_layer_min": 960,
+    "audit_per_layer_max": 960,
+    "full_plsr_shards_persisted": 216,
+    "shard_per_layer_min": 2,
+    "shard_per_layer_max": 3,
+    "shard_raw_gib": 26.578,
+    "shard_folded_gib": 1.984,
+    "shard_compression_x": 13.399,
+    "shard_mean_cos": 0.995205
+  },
+  "cymatic_thought_loops": {
+    "turns_completed": 381,
+    "last_domain": "ecology",
+    "last_live_tok": 11717,
+    "last_unfolded_tok": 381,
+    "last_pulsar_vault_tok": 381,
+    "unfolded_semantic_parity_pct": 88.45,
+    "pulsar_vault_semantic_parity_pct": 90.55,
+    "pulsar_tokens_touched": 0,
+    "depth_taps_layers": [
+      0,
+      3,
+      15,
+      31,
+      47,
+      63,
+      79,
+      92
+    ],
+    "depth_taps_mean_cos": [
+      0.94841,
+      0.94323,
+      0.94529,
+      0.94448,
+      0.94322,
+      0.94409,
+      0.94506,
+      0.95053
+    ],
+    "pulsar_237kb_vault_mean_cos": 0.943529,
+    "kimi_l0_kda_mean_cos": 0.996654,
+    "thought_compression_x": 11.823,
+    "n3a_experts_slept_total": 2195629
+  },
+  "integrity_and_invariants": {
+    "imp9_tamper_refused": "109184/109184",
+    "cold_pimg_reverify": "608/608",
+    "pod_errors_total": 0,
+    "sw4d_passes": 381,
+    "qbit_passes": 381,
+    "grp1_passes": 381
+  },
+  "live_gpu_probe": {
+    "temp_c": 45,
+    "vram_mib": 1030
+  },
+  "artifact_sizes_mib": {
+    "kimi_k31_globals.pimg": 666.88,
+    "kimi_k31_backbone_93l.pimg": 15449.3,
+    "kimi_k31_experts_atlas.pimg": 2037.17,
+    "kimi_k31_experts_82432_manifest.bin": 22.64,
+    "cymatic_thought_journal.pimg": 7.24
+  }
+}

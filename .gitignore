@@ -1,4 +1,6 @@
 bin/pulsar
+bin/kimi_pulsar_warm_unfold
+bin/kimi_pulsar_hosted_campaign
 *.o
 *.tmp
 *.olean

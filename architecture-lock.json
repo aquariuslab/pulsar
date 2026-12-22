@@ -81,7 +81,10 @@
     "pulsar_qbit_longitudinal_proof",
     "pulsar_zkqx_phase_encode",
     "pulsar_zkqx_phase_decode",
-    "pulsar_zkqx_wire_exchange"
+    "pulsar_zkqx_wire_exchange",
+    "pulsar_fold_cymatic_v2",
+    "pulsar_unfold_cymatic_v2",
+    "pulsar_cymatic_thought_step"
   ],
   "forbidden_patterns": [
     "\\bforce(?:Js)?Fallback\\b",

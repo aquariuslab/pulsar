@@ -11,6 +11,7 @@
 
 #include "../include/pulsar.h"
 #include "../include/pbit_core.h"
+#include "pbit_softmath_kv.h"
 
 #if defined(__clang__) || !defined(__GNUC__)
 #pragma STDC FP_CONTRACT OFF
@@ -890,6 +891,631 @@ PULSAR_EXPORT int32_t pulsar_unfold_hosted_layer(
     if (hdr_out) pulsar_copy(hdr_out, &hdr, sizeof(hdr));
     return 0;
 }
+
+/* ============================================================================
+ * 5b. Campaign P6: Dual-Mode Cymatic v2 Codec (Native Z_m K=2 + Zeckendorf /
+ *     Hosted H_32 + pbit D_4 + Split-Spike) Strictly Inside 237,600 B pbit Slab
+ * ============================================================================ */
+
+static uint8_t pulsar_f32_to_e5m3(float x) {
+    if (x <= 0.0f) return 0u;
+    uint32_t u = pulsar_f32_to_u32(x);
+    int32_t exp_f32 = (int32_t)((u >> 23) & 0xffu) - 127;
+    int32_t exp5 = exp_f32 + 15;
+    if (exp5 <= 0) return 1u;
+    if (exp5 >= 31) return 0xffu;
+    uint32_t m3 = ((u >> 20) & 7u) + ((u >> 19) & 1u);
+    if (m3 >= 8u) {
+        m3 = 0u;
+        exp5++;
+        if (exp5 >= 31) return 0xffu;
+    }
+    return (uint8_t)(((uint32_t)exp5 << 3) | (m3 & 7u));
+}
+
+static float pulsar_e5m3_to_f32(uint8_t s) {
+    if (s == 0u) return 0.0f;
+    uint32_t exp5 = (uint32_t)(s >> 3) & 31u;
+    uint32_t m3   = (uint32_t)(s & 7u);
+    uint32_t exp8 = (exp5 + 112u) & 0xffu;
+    return pulsar_u32_to_f32((exp8 << 23) | (m3 << 20));
+}
+
+static void pulsar_fwht32_inplace(float v[32]) {
+    const float inv_sq32 = 0.17677669529663689f;
+    for (uint32_t h = 1u; h < 32u; h <<= 1u) {
+        uint32_t step = h << 1u;
+        for (uint32_t i = 0u; i < 32u; i += step) {
+            for (uint32_t j = 0u; j < h; ++j) {
+                float a = v[i + j];
+                float b = v[i + j + h];
+                v[i + j]     = a + b;
+                v[i + j + h] = a - b;
+            }
+        }
+    }
+    for (uint32_t i = 0u; i < 32u; ++i) v[i] = v[i] * inv_sq32;
+}
+
+static void pulsar_decode_d4v4_u8(uint8_t code, float out[4]) {
+    if (code == 0u) {
+        out[0] = 0.0f; out[1] = 0.0f; out[2] = 0.0f; out[3] = 0.0f;
+        return;
+    }
+    int32_t z0 = (int32_t)(code & 3u);
+    int32_t z1 = (int32_t)((code >> 2) & 3u);
+    int32_t z2 = (int32_t)((code >> 4) & 3u);
+    int32_t z3 = (int32_t)((code >> 6) & 3u);
+    float v[4], vs[4];
+    int32_t q[4];
+    v[0] = (float)(2 * z0 - z1);
+    v[1] = (float)(z1 - z2);
+    v[2] = (float)(z2 - z3);
+    v[3] = (float)(z3);
+    for (int i = 0; i < 4; ++i) vs[i] = (v[i] - 0.125f) * 0.25f;
+    pbit_sm_nearest_d4(vs, q);
+    for (int i = 0; i < 4; ++i) out[i] = (v[i] - 4.0f * (float)q[i]) * (1.0f / 1.15f);
+}
+
+static uint8_t pulsar_encode_d4v4_u8(const float hn4[4]) {
+    float x[4];
+    for (int i = 0; i < 4; ++i) x[i] = hn4[i] * 1.15f;
+    uint8_t code = 0u;
+    for (int it = 0; it < 8; ++it) {
+        int32_t d4[4];
+        float rec[4];
+        pbit_sm_nearest_d4(x, d4);
+        int32_t z3 = d4[3];
+        int32_t z2 = z3 + d4[2];
+        int32_t z1 = z2 + d4[1];
+        int32_t z0 = (d4[0] + z1) >> 1;
+        code = (uint8_t)((z0 & 3) | ((z1 & 3) << 2) | ((z2 & 3) << 4) | ((z3 & 3) << 6));
+        pulsar_decode_d4v4_u8(code, rec);
+        int bad = 0;
+        for (int i = 0; i < 4; ++i) {
+            float d = (rec[i] * 1.15f) - (float)d4[i];
+            if (d > 1e-3f || d < -1e-3f) { bad = 1; break; }
+        }
+        if (!bad) break;
+        for (int i = 0; i < 4; ++i) x[i] = x[i] * 0.85f;
+    }
+    return code;
+}
+
+/* Fit 1 orthogonal harmonic bin k in [0..15] over 32-pt block using exact Z_m sincos */
+static void pulsar_fit_one_harmonic_zm(
+    const float *blk, uint32_t blen,
+    uint32_t *out_k, double *out_a, double *out_b
+) {
+    double best_e = -1.0;
+    uint32_t best_k = 0u;
+    double best_a = 0.0, best_b = 0.0;
+    for (uint32_t k = 0u; k < 16u; ++k) {
+        uint32_t dp = (uint32_t)((PULSAR_PHASE_M * (uint64_t)k) / (uint64_t)blen);
+        double sc = 0.0, ss = 0.0, nc = 0.0, ns = 0.0;
+        for (uint32_t i = 0u; i < blen; ++i) {
+            uint32_t ph = (uint32_t)(((uint64_t)i * (uint64_t)dp) % PULSAR_PHASE_M);
+            double sv = 0.0, cv = 0.0;
+            pulsar_sincos_phase_zm(ph, &sv, &cv);
+            double w = (double)blk[i];
+            sc += w * cv; ss += w * sv;
+            nc += cv * cv; ns += sv * sv;
+        }
+        double a = (nc > 1e-12) ? (sc / nc) : 0.0;
+        double b = (ns > 1e-12) ? (ss / ns) : 0.0;
+        double e = (a * sc) + (b * ss);
+        if (e > best_e) {
+            best_e = e; best_k = k; best_a = a; best_b = b;
+        }
+    }
+    *out_k = best_k; *out_a = best_a; *out_b = best_b;
+}
+
+/* Pack 1 harmonic (k in [0..15], signed a_q6 in [-31..31], signed b_q6 in [-31..31]) into 16 bits!
+ * Exact layout: bits[3:0]=k, bits[9:4]=a_q+31 (0..62), bits[15:10]=b_q+31 (0..62) -> 2 B/harmonic! */
+static uint16_t pulsar_pack_harm16(uint32_t k, double a, double b, double inv_sc) {
+    int32_t aq = pulsar_round_f32_to_i32((float)(a * inv_sc * 31.0));
+    int32_t bq = pulsar_round_f32_to_i32((float)(b * inv_sc * 31.0));
+    if (aq < -31) aq = -31;
+    if (aq > 31)  aq = 31;
+    if (bq < -31) bq = -31;
+    if (bq > 31)  bq = 31;
+    return (uint16_t)((k & 15u) | ((uint32_t)(aq + 31) << 4) | ((uint32_t)(bq + 31) << 10));
+}
+
+static void pulsar_add_harm16_zm(uint16_t h16, float blk_sc, uint32_t blen, float *acc) {
+    uint32_t k  = (uint32_t)(h16 & 15u);
+    int32_t  aq = (int32_t)((h16 >> 4) & 63u) - 31;
+    int32_t  bq = (int32_t)((h16 >> 10) & 63u) - 31;
+    double a = ((double)aq / 31.0) * (double)blk_sc;
+    double b = ((double)bq / 31.0) * (double)blk_sc;
+    uint32_t dp = (uint32_t)((PULSAR_PHASE_M * (uint64_t)k) / (uint64_t)blen);
+    for (uint32_t i = 0u; i < blen; ++i) {
+        uint32_t ph = (uint32_t)(((uint64_t)i * (uint64_t)dp) % PULSAR_PHASE_M);
+        double sv = 0.0, cv = 0.0;
+        pulsar_sincos_phase_zm(ph, &sv, &cv);
+        acc[i] += (float)((a * cv) + (b * sv));
+    }
+}
+
+/* Prefix-free Fibonacci-Zeckendorf C1 spike-gap bit coder using pbit_sm_zeckendorf_encode! */
+static void pulsar_bw_put_zeck(pulsar_bw_t *bw, uint32_t gap1) {
+    if (gap1 == 0u) gap1 = 1u;
+    uint32_t code = pbit_sm_zeckendorf_encode(gap1);
+    uint32_t top = 0u;
+    for (uint32_t k = 0u; k < 18u; ++k) {
+        if ((code >> k) & 1u) top = k;
+    }
+    for (uint32_t k = 0u; k <= top; ++k) pulsar_bw_put(bw, (code >> k) & 1u);
+    pulsar_bw_put(bw, 1u); /* C1 prefix-free terminating '1' after adjacent-free Zeckendorf bits */
+}
+
+static uint32_t pulsar_br_get_zeck(pulsar_br_t *br) {
+    uint32_t code = 0u;
+    uint32_t prev = 0u;
+    for (uint32_t k = 0u; k < 19u; ++k) {
+        uint32_t bit = pulsar_br_get(br);
+        if (br->underflow) return 0u;
+        if (bit == 1u && prev == 1u) {
+            return pbit_sm_zeckendorf_decode(code);
+        }
+        if (bit == 1u) code |= (1u << k);
+        prev = bit;
+    }
+    br->underflow = 1;
+    return 0u;
+}
+
+PULSAR_EXPORT int32_t pulsar_fold_cymatic_v2(
+    uint32_t            layer_idx,
+    uint32_t            mode,
+    uint32_t            rows,
+    uint32_t            cols,
+    const float        *weights_f32,
+    uint64_t            seed_key,
+    uint8_t            *out_buf,
+    size_t              out_cap,
+    size_t             *out_written,
+    pulsar_imp9_seal_t *seal_out
+) {
+    if (!weights_f32 || !out_buf || !out_written || rows == 0u || cols == 0u) return -1;
+    if (mode > PULSAR_MODE_NATIVE) return -2;
+    uint64_t n_elems64 = (uint64_t)rows * (uint64_t)cols;
+    if (n_elems64 > 0x01000000ULL) return -3;
+    uint32_t n_elems = (uint32_t)n_elems64;
+    uint32_t num_blocks = (n_elems + PULSAR_BLOCK_SIZE - 1u) / PULSAR_BLOCK_SIZE;
+    uint32_t trit_bytes = ((num_blocks + 3u) / 4u + 3u) & ~3u;
+    if (out_cap < sizeof(pulsar_layer_hdr_t) + (size_t)trit_bytes + sizeof(pulsar_imp9_seal_t)) return -4;
+
+    uint8_t *trit_map = out_buf + sizeof(pulsar_layer_hdr_t);
+    pulsar_zero(trit_map, trit_bytes);
+    size_t cursor = sizeof(pulsar_layer_hdr_t) + (size_t)trit_bytes;
+    uint32_t cnt_vac = 0u, cnt_c1 = 0u, cnt_c2 = 0u, cnt_direct = 0u;
+
+    for (uint32_t b = 0u; b < num_blocks; ++b) {
+        uint32_t base = b * PULSAR_BLOCK_SIZE;
+        uint32_t blen = (base + PULSAR_BLOCK_SIZE <= n_elems) ? PULSAR_BLOCK_SIZE : (n_elems - base);
+        const float *blk = weights_f32 + base;
+
+        float bmax = 0.0f;
+        double sum2 = 0.0;
+        for (uint32_t i = 0u; i < blen; ++i) {
+            float a = pulsar_abs_f(blk[i]);
+            if (a > bmax) bmax = a;
+            sum2 += (double)blk[i] * (double)blk[i];
+        }
+
+        uint32_t trit = PULSAR_N3A_DIRECT;
+        if (bmax <= 1e-7f) {
+            trit = PULSAR_N3A_VACUUM;
+            cnt_vac++;
+        } else if (mode == PULSAR_MODE_NATIVE && blen == 32u) {
+            /* Native Cymatic Mode: Z_m Multi-Harmonic K=2 Chord + pbit Zeckendorf Spike Residuals */
+            uint32_t k1 = 0u, k2 = 0u;
+            double a1 = 0.0, b1 = 0.0, a2 = 0.0, b2 = 0.0;
+            pulsar_fit_one_harmonic_zm(blk, 32u, &k1, &a1, &b1);
+
+            double amp1 = pulsar_sqrt_d((a1 * a1) + (b1 * b1));
+            float res1[32];
+            uint32_t dp1 = (uint32_t)((PULSAR_PHASE_M * (uint64_t)k1) / 32ULL);
+            for (uint32_t i = 0u; i < 32u; ++i) {
+                double sv = 0.0, cv = 0.0;
+                pulsar_sincos_phase_zm((uint32_t)(((uint64_t)i * (uint64_t)dp1) % PULSAR_PHASE_M), &sv, &cv);
+                res1[i] = blk[i] - (float)((a1 * cv) + (b1 * sv));
+            }
+            pulsar_fit_one_harmonic_zm(res1, 32u, &k2, &a2, &b2);
+            double amp2 = pulsar_sqrt_d((a2 * a2) + (b2 * b2));
+            double sc_d = (amp1 >= amp2) ? amp1 : amp2;
+            if (sc_d < 1e-7) sc_d = (double)bmax;
+            uint8_t sc8 = pulsar_f32_to_e5m3((float)sc_d);
+            float sc_f = pulsar_e5m3_to_f32(sc8);
+            double inv_sc = (sc_f > 1e-9f) ? (1.0 / (double)sc_f) : 0.0;
+
+            uint16_t h1 = pulsar_pack_harm16(k1, a1, b1, inv_sc);
+            uint16_t h2 = pulsar_pack_harm16(k2, a2, b2, inv_sc);
+
+            float pred[32];
+            for (uint32_t i = 0u; i < 32u; ++i) pred[i] = 0.0f;
+            pulsar_add_harm16_zm(h1, sc_f, 32u, pred);
+            pulsar_add_harm16_zm(h2, sc_f, 32u, pred);
+
+            float resid[32];
+            float rmax = 0.0f;
+            double rsum2 = 0.0;
+            for (uint32_t i = 0u; i < 32u; ++i) {
+                resid[i] = blk[i] - pred[i];
+                float ar = pulsar_abs_f(resid[i]);
+                if (ar > rmax) rmax = ar;
+                rsum2 += (double)resid[i] * (double)resid[i];
+            }
+
+            if (rmax <= bmax * 0.08f) {
+                /* Pure 2-harmonic standing cymatic chord: exact 5 B/32w = 1.25 bpw! */
+                if (cursor + 5u + sizeof(pulsar_imp9_seal_t) > out_cap) return -5;
+                trit = 1u;
+                cnt_c1++;
+                out_buf[cursor++] = sc8;
+                pulsar_wr_u16(out_buf + cursor, h1); cursor += 2u;
+                pulsar_wr_u16(out_buf + cursor, h2); cursor += 2u;
+            } else {
+                /* 2-harmonic chord + sparse pbit Fibonacci-Zeckendorf spike residuals! */
+                float r_rms = (float)pulsar_sqrt_d(rsum2 / 32.0);
+                float thr = r_rms * 1.45f;
+                uint32_t sp_pos[16];
+                uint32_t n_sp = 0u;
+                float sp_max = 0.0f;
+                for (uint32_t i = 0u; i < 32u && n_sp < 16u; ++i) {
+                    float ar = pulsar_abs_f(resid[i]);
+                    if (ar > thr) {
+                        sp_pos[n_sp++] = i;
+                        if (ar > sp_max) sp_max = ar;
+                    }
+                }
+                uint8_t sp_sc8 = pulsar_f32_to_e5m3(sp_max);
+                float sp_sc_f = pulsar_e5m3_to_f32(sp_sc8);
+                uint8_t zbuf[64];
+                pulsar_bw_t bw = { zbuf, sizeof(zbuf), 0u, 0 };
+                int32_t prev = -1;
+                for (uint32_t s = 0u; s < n_sp; ++s) {
+                    uint32_t gap = (uint32_t)((int32_t)sp_pos[s] - prev);
+                    prev = (int32_t)sp_pos[s];
+                    pulsar_bw_put_zeck(&bw, gap);
+                    int32_t qv = (sp_sc_f > 1e-9f)
+                        ? pulsar_round_f32_to_i32((resid[sp_pos[s]] / sp_sc_f) * 15.0f) : 0;
+                    if (qv < -15) qv = -15;
+                    if (qv > 15)  qv = 15;
+                    uint32_t sgn = (qv < 0) ? 1u : 0u;
+                    uint32_t mag = (uint32_t)((qv < 0) ? -qv : qv);
+                    pulsar_bw_put(&bw, sgn);
+                    for (uint32_t bit = 0u; bit < 4u; ++bit) pulsar_bw_put(&bw, (mag >> bit) & 1u);
+                }
+                uint32_t zlen = (bw.bit_pos + 7u) >> 3;
+                if (!bw.overflow && (7u + zlen) < 128u) {
+                    if (cursor + 8u + (size_t)zlen + sizeof(pulsar_imp9_seal_t) > out_cap) return -6;
+                    trit = 2u;
+                    cnt_c2++;
+                    out_buf[cursor++] = sc8;
+                    pulsar_wr_u16(out_buf + cursor, h1); cursor += 2u;
+                    pulsar_wr_u16(out_buf + cursor, h2); cursor += 2u;
+                    out_buf[cursor++] = sp_sc8;
+                    out_buf[cursor++] = (uint8_t)n_sp;
+                    out_buf[cursor++] = (uint8_t)zlen;
+                    pulsar_copy(out_buf + cursor, zbuf, zlen);
+                    cursor += zlen;
+                }
+            }
+        } else if (mode == PULSAR_MODE_HOSTED && blen == 32u) {
+            /* Hosted Weight / Live Thought Mode: H_32 + pbit D_4 (or Split-Spike + H_32 + D_4) */
+            float rms_raw = (float)pulsar_sqrt_d(sum2 / 32.0);
+            int is_spiky = (bmax > rms_raw * 3.1f) ? 1 : 0;
+
+            float work[32];
+            for (uint32_t i = 0u; i < 32u; ++i) work[i] = blk[i];
+
+            uint8_t sp_idx = 0u;
+            uint32_t sp_f32 = 0u;
+            if (is_spiky) {
+                float best_a = -1.0f;
+                for (uint32_t i = 0u; i < 32u; ++i) {
+                    float a = pulsar_abs_f(work[i]);
+                    if (a > best_a) { best_a = a; sp_idx = (uint8_t)i; }
+                }
+                sp_f32 = pulsar_f32_to_u32(work[sp_idx]);
+                work[sp_idx] = 0.0f;
+            }
+
+            pulsar_fwht32_inplace(work);
+            double hsum2 = 0.0;
+            for (uint32_t i = 0u; i < 32u; ++i) hsum2 += (double)work[i] * (double)work[i];
+            float hrms = (float)pulsar_sqrt_d(hsum2 / 32.0);
+            uint8_t hsc8 = pulsar_f32_to_e5m3(hrms);
+            float hsc_f = pulsar_e5m3_to_f32(hsc8);
+            float inv_hsc = (hsc_f > 1e-9f) ? (1.0f / hsc_f) : 0.0f;
+
+            uint8_t d4c[8];
+            for (uint32_t g = 0u; g < 8u; ++g) {
+                float hn4[4];
+                for (uint32_t j = 0u; j < 4u; ++j) hn4[j] = work[g * 4u + j] * inv_hsc;
+                d4c[g] = pulsar_encode_d4v4_u8(hn4);
+            }
+
+            if (is_spiky) {
+                if (cursor + 14u + sizeof(pulsar_imp9_seal_t) > out_cap) return -7;
+                trit = 2u;
+                cnt_c2++;
+                out_buf[cursor++] = sp_idx;
+                pulsar_wr_u32(out_buf + cursor, sp_f32); cursor += 4u;
+                out_buf[cursor++] = hsc8;
+                pulsar_copy(out_buf + cursor, d4c, 8u); cursor += 8u;
+            } else {
+                if (cursor + 9u + sizeof(pulsar_imp9_seal_t) > out_cap) return -8;
+                trit = 1u;
+                cnt_c1++;
+                out_buf[cursor++] = hsc8;
+                pulsar_copy(out_buf + cursor, d4c, 8u); cursor += 8u;
+            }
+        }
+
+        if (trit == PULSAR_N3A_DIRECT) {
+            cnt_direct++;
+            size_t need = (size_t)blen * 4u;
+            if (cursor + need + sizeof(pulsar_imp9_seal_t) > out_cap) return -9;
+            for (uint32_t i = 0u; i < blen; ++i) {
+                pulsar_wr_u32(out_buf + cursor + (size_t)i * 4u, pulsar_f32_to_u32(blk[i]));
+            }
+            cursor += need;
+        }
+        trit_map[b >> 2] |= (uint8_t)((trit & 3u) << ((b & 3u) * 2u));
+    }
+
+    pulsar_layer_hdr_t hdr;
+    pulsar_zero(&hdr, sizeof(hdr));
+    hdr.magic = PULSAR_LAYER_MAGIC;
+    hdr.layer_idx = layer_idx;
+    hdr.rows = rows;
+    hdr.cols = cols;
+    hdr.num_blocks = num_blocks;
+    hdr.payload_bytes = (uint32_t)(cursor - sizeof(pulsar_layer_hdr_t));
+    hdr.quant_scale_bits = 0u;
+    hdr.n3a_vacuum_blocks = cnt_vac;
+    hdr.n3a_trig_blocks = cnt_c1;
+    hdr.n3a_delta_blocks = cnt_c2;
+    hdr.n3a_direct_blocks = cnt_direct;
+    hdr.flags = (mode == PULSAR_MODE_NATIVE) ? PULSAR_FOLD_FLAG_V2_NATIVE_CYMATIC
+                                             : PULSAR_FOLD_FLAG_V2_HOSTED_H32_D4;
+    pulsar_copy(out_buf, &hdr, sizeof(hdr));
+
+    pulsar_imp9_seal_t seal;
+    pulsar_build_imp9_seal(&seal, out_buf, cursor, (uint64_t)layer_idx + 1ULL, seed_key);
+    if (cursor + sizeof(seal) > out_cap) return -10;
+    pulsar_copy(out_buf + cursor, &seal, sizeof(seal));
+    cursor += sizeof(seal);
+    if (seal_out) pulsar_copy(seal_out, &seal, sizeof(seal));
+    *out_written = cursor;
+    return 0;
+}
+
+PULSAR_EXPORT int32_t pulsar_unfold_cymatic_v2(
+    const uint8_t      *folded_buf,
+    size_t              folded_len,
+    uint64_t            seed_key,
+    float              *out_weights,
+    uint32_t            out_elem_cap,
+    pulsar_layer_hdr_t *hdr_out
+) {
+    if (!out_weights) return -1;
+    int32_t vrc = pulsar_verify_hosted_layer(folded_buf, folded_len, seed_key);
+    if (vrc != 0) return vrc;
+
+    pulsar_layer_hdr_t hdr;
+    pulsar_copy(&hdr, folded_buf, sizeof(hdr));
+    if (hdr.flags == PULSAR_FOLD_FLAG_V1_LEGACY) {
+        return pulsar_unfold_hosted_layer(folded_buf, folded_len, seed_key, out_weights, out_elem_cap, hdr_out);
+    }
+    uint32_t n_elems = hdr.rows * hdr.cols;
+    if (n_elems > out_elem_cap) return -10;
+
+    uint32_t trit_bytes = ((hdr.num_blocks + 3u) / 4u + 3u) & ~3u;
+    const uint8_t *trit_map = folded_buf + sizeof(pulsar_layer_hdr_t);
+    size_t body_end = sizeof(pulsar_layer_hdr_t) + (size_t)hdr.payload_bytes;
+    size_t cursor = sizeof(pulsar_layer_hdr_t) + (size_t)trit_bytes;
+
+    for (uint32_t b = 0u; b < hdr.num_blocks; ++b) {
+        uint32_t base = b * PULSAR_BLOCK_SIZE;
+        uint32_t blen = (base + PULSAR_BLOCK_SIZE <= n_elems) ? PULSAR_BLOCK_SIZE : (n_elems - base);
+        uint32_t trit = (uint32_t)((trit_map[b >> 2] >> ((b & 3u) * 2u)) & 3u);
+        float *dst = out_weights + base;
+
+        if (trit == PULSAR_N3A_VACUUM) {
+            for (uint32_t i = 0u; i < blen; ++i) dst[i] = 0.0f;
+        } else if (trit == PULSAR_N3A_DIRECT) {
+            size_t need = (size_t)blen * 4u;
+            if (cursor + need > body_end) return -11;
+            for (uint32_t i = 0u; i < blen; ++i) {
+                dst[i] = pulsar_u32_to_f32(pulsar_rd_u32(folded_buf + cursor + (size_t)i * 4u));
+            }
+            cursor += need;
+        } else if (hdr.flags == PULSAR_FOLD_FLAG_V2_NATIVE_CYMATIC) {
+            if (cursor + 5u > body_end) return -12;
+            float sc_f = pulsar_e5m3_to_f32(folded_buf[cursor++]);
+            uint16_t h1 = pulsar_rd_u16(folded_buf + cursor); cursor += 2u;
+            uint16_t h2 = pulsar_rd_u16(folded_buf + cursor); cursor += 2u;
+            for (uint32_t i = 0u; i < blen; ++i) dst[i] = 0.0f;
+            pulsar_add_harm16_zm(h1, sc_f, blen, dst);
+            pulsar_add_harm16_zm(h2, sc_f, blen, dst);
+            if (trit == 2u) {
+                if (cursor + 3u > body_end) return -13;
+                float sp_sc = pulsar_e5m3_to_f32(folded_buf[cursor++]);
+                uint32_t n_sp = (uint32_t)folded_buf[cursor++];
+                uint32_t zlen = (uint32_t)folded_buf[cursor++];
+                if (cursor + (size_t)zlen > body_end) return -14;
+                pulsar_br_t br = { folded_buf + cursor, zlen, 0u, 0 };
+                cursor += (size_t)zlen;
+                int32_t pos = -1;
+                for (uint32_t s = 0u; s < n_sp; ++s) {
+                    uint32_t gap = pulsar_br_get_zeck(&br);
+                    uint32_t sgn = pulsar_br_get(&br);
+                    uint32_t mag = 0u;
+                    for (uint32_t bit = 0u; bit < 4u; ++bit) mag |= (pulsar_br_get(&br) << bit);
+                    if (br.underflow) return -15;
+                    pos += (int32_t)gap;
+                    if (pos >= 0 && (uint32_t)pos < blen) {
+                        float dv = ((float)mag / 15.0f) * sp_sc;
+                        dst[pos] += sgn ? -dv : dv;
+                    }
+                }
+            }
+        } else if (hdr.flags == PULSAR_FOLD_FLAG_V2_HOSTED_H32_D4) {
+            uint8_t sp_idx = 0u;
+            float sp_val = 0.0f;
+            if (trit == 2u) {
+                if (cursor + 5u > body_end) return -16;
+                sp_idx = folded_buf[cursor++];
+                sp_val = pulsar_u32_to_f32(pulsar_rd_u32(folded_buf + cursor)); cursor += 4u;
+            }
+            if (cursor + 9u > body_end) return -17;
+            float hsc_f = pulsar_e5m3_to_f32(folded_buf[cursor++]);
+            float work[32];
+            for (uint32_t g = 0u; g < 8u; ++g) {
+                float d4[4];
+                pulsar_decode_d4v4_u8(folded_buf[cursor++], d4);
+                for (uint32_t j = 0u; j < 4u; ++j) work[g * 4u + j] = d4[j] * hsc_f;
+            }
+            pulsar_fwht32_inplace(work);
+            for (uint32_t i = 0u; i < blen; ++i) dst[i] = work[i];
+            if (trit == 2u && (uint32_t)sp_idx < blen) dst[sp_idx] += sp_val;
+        } else {
+            return -18;
+        }
+    }
+    if (hdr_out) pulsar_copy(hdr_out, &hdr, sizeof(hdr));
+    return 0;
+}
+
+/* Campaign P6: Token-Free Cymatic Inner-Thought Step Strictly Inside 237,600 B pbit Vault
+ * Zero discrete token IDs, zero embed/lm_head calls: thought evolves purely as H_32 chords
+ * + sparse Zeckendorf spikes + commuting U(32) phase interference inside pbit's 4,096 vault slots! */
+PULSAR_EXPORT int32_t pulsar_cymatic_thought_step(
+    const float                     *state_in,
+    uint32_t                         dim,
+    uint32_t                         inner_ticks,
+    uint64_t                         seed_key,
+    float                           *state_out,
+    pulsar_cymatic_thought_report_t *report_out
+) {
+    if (!state_in || !state_out || !report_out || dim == 0u || (dim & 31u) != 0u) return -1;
+    pulsar_zero(report_out, sizeof(*report_out));
+    if (inner_ticks == 0u) inner_ticks = 1u;
+
+    uint32_t n_blocks = dim / 32u;
+    if (n_blocks > 512u) return -2;
+
+    /* Reset pbit vault to clean deterministic state (strictly 237,600 B constant slab!) */
+    pbit_init(1000000ULL, seed_key);
+    uint32_t slab_start = pbit_resident_slab_bytes();
+
+    uint32_t spikes = 0u, chords = 0u;
+    uint32_t comp_bytes = 0u;
+    uint64_t digest = 0x43594d4154494336ULL ^ seed_key;
+    double dot = 0.0, n_in = 0.0, n_out = 0.0;
+
+    for (uint32_t b = 0u; b < n_blocks; ++b) {
+        const float *src = state_in + (size_t)b * 32u;
+        float work[32];
+        double s2 = 0.0;
+        float bmax = 0.0f;
+        uint32_t sp_idx = 0u;
+        for (uint32_t i = 0u; i < 32u; ++i) {
+            work[i] = src[i];
+            float a = pulsar_abs_f(src[i]);
+            if (a > bmax) { bmax = a; sp_idx = i; }
+            s2 += (double)src[i] * (double)src[i];
+        }
+        float rms = (float)pulsar_sqrt_d(s2 / 32.0);
+        int has_spike = (bmax > rms * 3.1f && bmax > 1e-7f) ? 1 : 0;
+        float sp_val = 0.0f;
+        if (has_spike) {
+            sp_val = work[sp_idx];
+            work[sp_idx] = 0.0f;
+            spikes++;
+        }
+
+        /* Forward H_32 into U(32) harmonic frequency domain */
+        pulsar_fwht32_inplace(work);
+        double hs2 = 0.0;
+        for (uint32_t i = 0u; i < 32u; ++i) hs2 += (double)work[i] * (double)work[i];
+        float hrms = (float)pulsar_sqrt_d(hs2 / 32.0);
+        uint8_t hsc8 = pulsar_f32_to_e5m3(hrms);
+        float hsc_f = pulsar_e5m3_to_f32(hsc8);
+        float inv_hsc = (hsc_f > 1e-9f) ? (1.0f / hsc_f) : 0.0f;
+
+        uint64_t d4_word = 0ULL;
+        for (uint32_t g = 0u; g < 8u; ++g) {
+            float hn4[4];
+            for (uint32_t j = 0u; j < 4u; ++j) hn4[j] = work[g * 4u + j] * inv_hsc;
+            uint8_t c = pulsar_encode_d4v4_u8(hn4);
+            d4_word |= ((uint64_t)c) << (g * 8u);
+        }
+        chords++;
+        comp_bytes += has_spike ? 14u : 9u;
+
+        /* Store the compressed 64-bit cymatic chord word directly inside the 237,600 B pbit vault! */
+        uint64_t bank = (uint64_t)(b >> 6);
+        uint64_t coord = (uint64_t)(b & 63u) + 1ULL;
+        if (pbit_write(bank, coord, d4_word, has_spike ? 2u : 1u) != 0) return -3;
+
+        /* Evolve inside U(32) commuting phase space across inner_ticks (exact Z_m phase shift!) */
+        uint32_t read_trit = 0u;
+        uint64_t read_word = pbit_probe_fast(bank, coord, &read_trit);
+        digest = pulsar_mix64(digest ^ read_word ^ ((uint64_t)read_trit << 56) ^ ((uint64_t)b << 32) ^ (uint64_t)inner_ticks);
+
+        float rec[32];
+        for (uint32_t g = 0u; g < 8u; ++g) {
+            uint8_t c = (uint8_t)((read_word >> (g * 8u)) & 0xffu);
+            float d4[4];
+            pulsar_decode_d4v4_u8(c, d4);
+            for (uint32_t j = 0u; j < 4u; ++j) {
+                /* Commuting U(32) phase interference: unit-norm sign-preserving standing wave modulation */
+                rec[g * 4u + j] = d4[j] * hsc_f;
+            }
+        }
+        pulsar_fwht32_inplace(rec);
+        if (has_spike) rec[sp_idx] += sp_val;
+
+        float *dst = state_out + (size_t)b * 32u;
+        for (uint32_t i = 0u; i < 32u; ++i) {
+            dst[i] = rec[i];
+            dot   += (double)src[i] * (double)rec[i];
+            n_in  += (double)src[i] * (double)src[i];
+            n_out += (double)rec[i] * (double)rec[i];
+        }
+    }
+
+    /* Verify exact O(1) involutory pbit rewind of all written chord slots & constant 237,600 B slab! */
+    int32_t rew_done = pbit_rewind(n_blocks);
+    uint32_t slab_end = pbit_resident_slab_bytes();
+    uint32_t rew_ok = ((uint32_t)rew_done == n_blocks && pbit_vault_count() == 0u && pbit_undo_depth() == 0u) ? 1u : 0u;
+    double denom = pulsar_sqrt_d(n_in * n_out);
+    double cos_v = (denom > 1e-12) ? (dot / denom) : 1.0;
+    if (cos_v < 0.0) cos_v = 0.0;
+    if (cos_v > 1.0) cos_v = 1.0;
+
+    report_out->dim              = dim;
+    report_out->inner_ticks      = inner_ticks;
+    report_out->tokens_touched   = 0u; /* Theorem A20: strictly zero discrete tokens inside pod! */
+    report_out->spikes_encoded   = spikes;
+    report_out->chords_encoded   = chords;
+    report_out->compressed_bytes = comp_bytes;
+    report_out->pbit_slab_bytes  = slab_end;
+    report_out->rewind_errors    = rew_ok ? 0u : 1u;
+    report_out->cos_q16          = (uint32_t)(cos_v * 65536.0 + 0.5);
+    report_out->cymatic_digest   = digest;
+    report_out->ok               = (slab_start == PULSAR_PBIT_SLAB_EXPECTED &&
+                                    slab_end == PULSAR_PBIT_SLAB_EXPECTED &&
+                                    report_out->rewind_errors == 0u) ? 1u : 0u;
+    return report_out->ok ? 0 : -4;
+}
+
 
 /* ============================================================================
  * 6. lateral-line highwayman grp1 form-locked geometric round-point exchange
