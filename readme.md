@@ -6,7 +6,11 @@
 
 # pulsar
 
-sovereign nested kinetic pod engine on `softerspace`, `pbit` (`237,600`-byte constant resident sparse manifold slab), and `highwayman` (`grp1` form-locked geometric round-point lateral line), unifying hosted open-weight models and native innerface computation under one lean `4.35.0` verified cavity law (`v1.0.0`, doi `10.5281/zenodo.25465349`, concept doi `10.5281/zenodo.25465348`).
+pulsar runs hosted and native kinetic pods. from the same confined state with the same deltas, both paths take the same reversible cavity step. the [lean 4.35.0 proof](proofs/lean/pulsar_spec.lean) checks the shared step, its inverse and confinement.
+
+the bundled self-test runs 500 ticks in each mode on identical seeded fixtures. the trajectory hashes agree and both rewind cleanly.
+
+run `pod-proof` for a 10,000-tick trajectory and rewind. the current webassembly example tracks 24 members in a 237,600-byte resident pbit slab and reports zero rewind errors. see [the release record](#monograph-and-mathematical-foundation) for the 1.0.0 measurements.
 
 ## quickstart
 
@@ -42,7 +46,7 @@ pulsar pod-proof
 
 `pulsar` replaces static dense tensors with nested kinetic data structures governed by local collision certificates inside infinite dyadic `softerspace` charts, resolving shannon's entropy wall by separating deterministic generative manifold law (zero marginal storage overhead, `n3a = 0` sleep) from sparse `n2` boundary surprise at active local collisions. three-rule school-of-fish movement (separation via local collision certificates, alignment via `sl(2, z/65521z)` phase resonance, and cohesion across disjoint dyadic `pbit` banks) lets one sovereign identity inhabit dynamically scaled pod clusters (`1` crystal to `k` cavities) inside the fixed `237,600`-byte `pbit` slab without an external api wire.
 
-1. **hosted mode (`PULSAR_MODE_HOSTED`, `pulsar_fold_hosted_layer`):** lifts any existing open-weight checkpoint out of static dense tensor warehouses into warm-once trigonometric generator images (`z_m` givens and cayley phase expansion, inline `2`-bit `n3a` trits, lossless golomb-rice `k = 2` zigzag `n2` deltas, `224`-byte `imp-9` seals, `0` bytes external disk staging) and live kinetic pods inside the constant `pbit` cavity.
+1. **hosted mode (`PULSAR_MODE_HOSTED`, `pulsar_fold_hosted_layer`):** folds supplied layer weights into warm-once trigonometric generator images. it uses `z_m` givens and cayley phase expansion, inline `2`-bit `n3a` trits, lossless golomb-rice `k = 2` zigzag `n2` deltas and `224`-byte `imp-9` seals in a constant `pbit` cavity. the [checkpoint receipt](docs/receipt-kimi-k31-warm-unfold.json) records five kimi slices on an rtx 3070.
 2. **native mode (`PULSAR_MODE_NATIVE`):** runs our native innerface directly on lossless settling (`d_t = f_t cap r_t`), reversible matter, commuting `u(32)` walsh-hadamard monads, and nested kinetic schools grounded in `aquarius 2.2.2` (`paper/paper.tex`, `paper/paper.pdf`, doi `10.5281/zenodo.25464866`).
 3. **lateral-line exchange (`pulsar_grp1_exchange`):** language crosses strictly at the outer entrance encoder (`form-encode`) and the outer exit document or tool decoder (`form-decode`). inside the pod, cavities exchange `16`-byte `highwayman` `grp1` geometric round points anchored by `3` finder circles and healed across up to `4` erased shards via `rs [16,12,5]`, refusing raw language fail-closed with `0` plaintext wire leaks.
 4. **orion nebula correspondence (`pulsar_orion_jeans_equilibrium`):** sub-jeans hydrostatic silence maps to `n3a = 0` certificate sleep, local jeans and smoluchowski coagulation thresholds map to local collision certificates, hierarchical filament fragmentation maps to disjoint dyadic `pbit` banks, and angular-momentum conservation condenses into one coherent spinning pulsar core.
