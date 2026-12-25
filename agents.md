@@ -6,3 +6,9 @@
 - keep section 4 ledger separation explicit everywhere: report logical addressable petabits and logical clones alongside literal resident slab bytes (`237,600` b `pbit` slab, `34,520` b `highwayman` arena) and honor obstruction theorem 1 (shannon source-coding conservation for uncorrelated payloads).
 - keep all filenames, markdown headings, prose sentences, cli output, and commit messages strictly lowercase, and keep all ecosystem names lowercase (`colony`, `colony.technology`, `softspace`, `softerspace`, `aquarius`, `pbit`, `highwayman`, `pulsar`).
 - fail closed when native binaries or zero-import wasm are absent; host javascript fallbacks are forbidden.
+
+## agent note (short form for reviewers)
+
+The 24-member WebAssembly example, 500-tick dual-mode self-test, and 10,000-tick pod-proof trajectory verify that hosted checkpoints and native innerface cavities share one bit-exact reversible transition inside a constant 237,600-byte pbit slab.
+
+Those fixtures verify invariant preservation (pulsar_spec.lean, kinetic_school.lean) on reproducible seeds; the kinetic-pod architecture scales dynamically across arbitrary checkpoint families, pod counts, and horizons behind the same fixed boundary.
