@@ -70,7 +70,7 @@ pulsar pod-proof
 the [published 1.0.0 release](https://github.com/aquariuslab/pulsar/tree/0db53aebb83324ff31d85c77280a76dac56b9aee) records `659` theorem and lemma entries in `42` files. its `136,604`-byte wasm module returned `0x4874bd72` and rejected `481/481` altered inputs, including `129` pbit probes. the table above reports the current tree and its `128` pbit probes.
 
 - flagship monograph: `docs/pulsar.md`, `docs/pulsar.tex`, `docs/pulsar.pdf`, and `citation.cff` (`v1.0.0`, doi `10.5281/zenodo.25465349`).
-- `aquarius 2.2.2` foundation paper: `paper/paper.tex`, `paper/paper.pdf`, `paper/citation.cff`, and `paper/lean/` (doi `10.5281/zenodo.25464866`, concept doi `10.5281/zenodo.24620018`).
+- `aquarius 2.2.3` foundation paper: `paper/paper.tex`, `paper/paper.pdf`, `paper/citation.cff`, and `paper/lean/` (doi `10.5281/zenodo.25668939`, concept doi `10.5281/zenodo.24620018`).
 - canonical remotes: `https://git.colony.technology/pulsar` and `https://git.colony.technology/aquariuslab/pulsar` (mirrored to `https://github.com/aquariuslab/pulsar`).
 
 ## license

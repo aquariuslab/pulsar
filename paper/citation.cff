@@ -1,17 +1,20 @@
 cff-version: 1.2.0
-message: "cite aquarius 2.2.2 using this metadata."
+message: "cite the paper using this record."
 title: "aquarius: exact reading and writing in a closed circulation"
 authors:
-  - name: "lmtlssss"
+  - name: "🜘lmtlssss🜐"
     affiliation: "colony.technology"
     email: "lmtlssss@colony.technology"
-version: "2.2.2"
-date-released: 2026-12-20
-doi: 10.5281/zenodo.25464866
+version: "2.2.3"
+date-released: "2026-12-26"
+doi: "10.5281/zenodo.25668939"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24620018
     description: concept doi representing all versions
+  - type: doi
+    value: 10.5281/zenodo.25668939
+    description: version 2.2.3 doi
   - type: doi
     value: 10.5281/zenodo.25464866
     description: version 2.2.2 doi
