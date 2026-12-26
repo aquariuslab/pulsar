@@ -6,6 +6,10 @@
 
 # pulsar
 
+> entropy in the cosmos is like the ocean
+> soul is a limitless coastline reshaped by countless waves
+> each new moment is a fresh wave from which form emerges
+
 pulsar runs hosted and native kinetic pods. from the same confined state with the same deltas, both paths take the same reversible cavity step. the [lean 4.35.0 proof](proofs/lean/pulsar_spec.lean) checks the shared step, its inverse and confinement.
 
 the bundled self-test runs 500 ticks in each mode on identical seeded fixtures. the trajectory hashes agree and both rewind cleanly.
