@@ -1,20 +1,10 @@
 cff-version: 1.2.0
-message: "cite pulsar v1.0.0 using this metadata."
-title: "pulsar: sovereign nested kinetic pods on softerspace, pbit, and highwayman grp1 round points"
+message: "cite Aquarius for the mathematics of pulsar."
+title: "pulsar"
+type: software
 version: "1.0.0"
 date-released: 2026-12-20
-doi: 10.5281/zenodo.25465349
-identifiers:
-  - type: doi
-    value: 10.5281/zenodo.25465348
-    description: concept doi representing all versions
-  - type: doi
-    value: 10.5281/zenodo.25465349
-    description: version 1.0.0 doi
-  - type: doi
-    value: 10.5281/zenodo.25464866
-    description: aquarius 2.2.2 mathematical foundation doi
-url: "https://git.colony.technology/pulsar"
+url: "https://aquariuslab.org/"
 repository-code: "https://git.colony.technology/aquariuslab/pulsar"
 license: Apache-2.0
 authors:
@@ -36,3 +26,14 @@ keywords:
   - lossless settling
   - lean 4.35.0
   - wasm32-simd128
+preferred-citation:
+  type: report
+  title: "Aquarius: Exact Reading and Writing in a Closed Circulation"
+  authors:
+    - name: "🜘lmtlssss🜐"
+      affiliation: "colony.technology"
+      email: "lmtlssss@colony.technology"
+  version: "2.2.4"
+  date-released: "2026-12-26"
+  doi: "10.5281/zenodo.25673333"
+  url: "https://aquariuslab.org/#paper"

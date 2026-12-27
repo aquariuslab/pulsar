@@ -14,7 +14,7 @@ pulsar runs hosted and native kinetic pods. from the same confined state with th
 
 the bundled self-test runs 500 ticks in each mode on identical seeded fixtures. the trajectory hashes agree and both rewind cleanly.
 
-run `pod-proof` for a 10,000-tick trajectory and rewind. the current webassembly example tracks 24 members in a 237,600-byte resident pbit slab and reports zero rewind errors. see [the release record](#monograph-and-mathematical-foundation) for the 1.0.0 measurements.
+run `pod-proof` for a 10,000-tick trajectory and rewind. the current webassembly example tracks 24 members in a 237,600-byte resident pbit slab and reports zero rewind errors. see the [measurements](#section-4-ledger-separation-and-verified-receipts) for both proof trees and the runtime.
 
 ## quickstart
 
@@ -51,7 +51,7 @@ pulsar pod-proof
 `pulsar` replaces static dense tensors with nested kinetic data structures governed by local collision certificates inside infinite dyadic `softerspace` charts, resolving shannon's entropy wall by separating deterministic generative manifold law (zero marginal storage overhead, `n3a = 0` sleep) from sparse `n2` boundary surprise at active local collisions. three-rule school-of-fish movement (separation via local collision certificates, alignment via `sl(2, z/65521z)` phase resonance, and cohesion across disjoint dyadic `pbit` banks) lets one sovereign identity inhabit dynamically scaled pod clusters (`1` crystal to `k` cavities) inside the fixed `237,600`-byte `pbit` slab without an external api wire.
 
 1. **hosted mode (`PULSAR_MODE_HOSTED`, `pulsar_fold_hosted_layer`):** folds supplied layer weights into warm-once trigonometric generator images. it uses `z_m` givens and cayley phase expansion, inline `2`-bit `n3a` trits, lossless golomb-rice `k = 2` zigzag `n2` deltas and `224`-byte `imp-9` seals in a constant `pbit` cavity. the [checkpoint receipt](docs/receipt-kimi-k31-warm-unfold.json) records five kimi slices on an rtx 3070.
-2. **native mode (`PULSAR_MODE_NATIVE`):** runs the native innerface directly on lossless settling (`d_t = f_t cap r_t`), reversible matter, commuting `u(32)` walsh-hadamard monads, and nested kinetic schools grounded in `Aquarius 2.2.2` (`paper/paper.tex`, `paper/paper.pdf`, DOI `10.5281/zenodo.25464866`).
+2. **native mode (`PULSAR_MODE_NATIVE`):** runs the native innerface directly on lossless settling (`d_t = f_t cap r_t`), reversible matter, commuting `u(32)` walsh-hadamard monads, and nested kinetic schools grounded in [Aquarius](#paper).
 3. **lateral-line exchange (`pulsar_grp1_exchange`):** language crosses strictly at the outer entrance encoder (`form-encode`) and the outer exit document or tool decoder (`form-decode`). inside the pod, cavities exchange `16`-byte `highwayman` `grp1` geometric round points anchored by `3` finder circles and healed across up to `4` erased shards via `rs [16,12,5]`, refusing raw language fail-closed with `0` plaintext wire leaks.
 4. **orion nebula correspondence (`pulsar_orion_jeans_equilibrium`):** sub-jeans hydrostatic silence maps to `n3a = 0` certificate sleep, local jeans and smoluchowski coagulation thresholds map to local collision certificates, hierarchical filament fragmentation maps to disjoint dyadic `pbit` banks, and angular-momentum conservation condenses into one coherent spinning pulsar core.
 5. **native acoustic formant-cavity and 4d cyonic cymatic swirl (`pulsar_acoustic_dialogue_proof`, `pulsar_swirl_4d_manifold`):** encodes and decodes `48 khz` continuous sound waves directly on `z_m` (`m = 1,474,560,000`) across four formant bands (`f0, f1, f2, f3`) and `grp1` + `azm1` geometric wave plates with `0` text tokens, reversible `n2` boundary peeling (`untraining.lean`), recursive prime-integer branching (`recursive_prime_rewind.lean`), and 6-plane 4d rotation (`manifold_4d_swirl.lean`).
@@ -69,13 +69,15 @@ pulsar pod-proof
 | single-bit tamper refusals | `480/480` (`128/128` fold `imp-9`, `128/128` `pbit`, `224/224` `hwm`) | fail-closed verification across all carriers and seals |
 | severed `120b` kinetic pod proof (`24` members, `depth=42`, `10k` ticks) | `trajectory_hash = 0x3c7dfa8875ed5b33` (`1.346 ms` native, `2.844 ms` wasm) | `110,171` quiet `n3a = 0` checks, `119,829` collisions, `0` momentum/phase/rewind errors |
 
-## monograph and mathematical foundation
+## paper
 
-the [published 1.0.0 release](https://github.com/aquariuslab/pulsar/tree/0db53aebb83324ff31d85c77280a76dac56b9aee) records `659` theorem and lemma entries in `42` files. its `136,604`-byte wasm module returned `0x4874bd72` and rejected `481/481` altered inputs, including `129` pbit probes. the table above reports the current tree and its `128` pbit probes.
+[Aquarius: Exact Reading and Writing in a Closed Circulation](https://aquariuslab.org/#paper) · 2.2.4 · [doi 10.5281/zenodo.25673333](https://doi.org/10.5281/zenodo.25673333)
 
-- flagship monograph: `docs/pulsar.md`, `docs/pulsar.tex`, `docs/pulsar.pdf`, and `citation.cff` (`v1.0.0`, DOI `10.5281/zenodo.25465349`).
-- `Aquarius 2.2.4` foundation paper: `paper/paper.tex`, `paper/paper.pdf`, `paper/citation.cff`, and `paper/lean/` (DOI `10.5281/zenodo.25673333`, concept DOI `10.5281/zenodo.24620018`).
-- canonical remotes: `https://git.colony.technology/pulsar` and `https://git.colony.technology/aquariuslab/pulsar` (mirrored to `https://github.com/aquariuslab/pulsar`).
+the [paper directory](paper/) contains the [PDF](paper/paper.pdf), [TeX source](paper/paper.tex), [Lean proofs](paper/lean/) and [citation](paper/citation.cff).
+
+## source
+
+[git](https://git.colony.technology/aquariuslab/pulsar) · [GitHub](https://github.com/aquariuslab/pulsar) · [Codeberg](https://codeberg.org/aquariuslab/pulsar)
 
 ## license
 
