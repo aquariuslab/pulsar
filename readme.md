@@ -21,7 +21,7 @@ run `pod-proof` for a 10,000-tick trajectory and rewind. the current webassembly
 ### run with node (zero dependencies, zero-import wasm)
 
 ```sh
-git clone https://git.colony.technology/pulsar.git
+git clone https://git.colony.technology/aquariuslab/pulsar.git
 cd pulsar
 node bin/pulsar.mjs verify --wasm --scale 100
 node bin/pulsar.mjs pod-proof --wasm --json
@@ -41,7 +41,7 @@ make bench
 ### install locally
 
 ```sh
-curl -fsSL https://git.colony.technology/pulsar/raw/branch/main/install.sh | sh
+curl -fsSL https://git.colony.technology/aquariuslab/pulsar/raw/branch/main/install.sh | sh
 pulsar verify --scale 100
 pulsar pod-proof
 ```
