@@ -52,15 +52,15 @@
 \newcommand{\xor}{\mathbin{\oplus}}
 
 \hypersetup{
-  pdftitle={aquarius: exact reading and writing in a closed circulation},
+  pdftitle={Aquarius: Exact Reading and Writing in a Closed Circulation},
   pdfauthor={🜘lmtlssss🜐},
   pdfsubject={Mathematics: exact state contraction in a closed circulation},
   pdfkeywords={exact state contraction, dynamical semigroups, Navier-Stokes exact closure, circulant matrices, magneto-hydrostatics, ternary algebra, Lean 4}
 }
 
-\title{\LARGE aquarius: exact reading and writing\\in a closed circulation}
+\title{\LARGE Aquarius: Exact Reading and Writing\\in a Closed Circulation}
 \author{{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐}}
-\date{26 december 2026\\[3pt]\small 2.2.3\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.25668939}{10.5281/zenodo.25668939}}
+\date{26 December 2026\\[3pt]\small 2.2.4\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.25673333}{10.5281/zenodo.25673333}}
 
 \begin{document}
 \maketitle\thispagestyle{plain}
@@ -435,7 +435,7 @@ Part (a) combines Theorem~A0(a,b) with Theorem~A5 and induction on $n$. Part (b)
 proving \eqref{eq:master_factor}. Surjectivity of $t_{\mathrm{carry}}$ holds by $t_{\mathrm{carry}}(0,0)=0$, $t_{\mathrm{carry}}(0,1)=1$, $t_{\mathrm{carry}}(1,1)=2$; non-existence of a one-bit injection holds by Proposition~\ref{prop:ternary}(d); and the two exact bias equivalences follow from Theorem~A10(b,c).
 \end{proof}
 
-which pressure levels can the junction merge? set the bias first and one bit records the answer. leave the choice open and list the answers in the order $\operatorname{NOR},\operatorname{NAND}$. the three levels $t=0,1,2$ give $(1,1),(0,1),(0,0)$. any two levels merged in advance lose an answer in at least one window.
+Which pressure levels can the junction merge? Set the bias first and one bit records the answer. Leave the choice open and list the answers in the order $\operatorname{NOR},\operatorname{NAND}$. The three levels $t=0,1,2$ give $(1,1),(0,1),(0,0)$. Any two levels merged in advance lose an answer in at least one window.
 
 \section{The turn reads and writes}\label{sec:reciprocal}
 
@@ -656,7 +656,7 @@ their modes $s=\frac{1}{2}(q_1+q_2)$ and $d=\frac{1}{2}(q_1-q_2)$ following \eqr
 (a) At $c=0$ the swap leaves $(0,x_0,x_1)$, and at $c=1$ it gives $(1,x_1,x_0)$. Either way a second application returns the input, the three bits are only permuted, the second output is $x_0$ at $c=0$ and $x_1$ at $c=1$ as in \eqref{eq:mux}, and $(c,0,1)\mapsto(c,c,1-c)$. (b) Each swap permutes its two data wires, so $S_n(a)$ permutes the $2^n$ wires by a bijection $\sigma_a$ and keeps the number of ones. For $n=1$ the root carries $p_{a_1}$. For $n>1$ write $a=(a',a_n)$: by induction the two copies of $S_{n-1}$ bring $p_{(a',0)}$ and $p_{(a',1)}$ to their roots, and the root swap selects $p_{(a',a_n)}=p_a$ as in Theorem~A13(b). (c) By (b) the backward run is $q\mapsto q\circ\sigma_a^{-1}$, which returns $p$, while the fresh bit becomes $y\xor p_a$; a second application adds $p_a$ again and restores $y$. (d) The half-sum and half-difference of \eqref{eq:pair} give $M\ddot s+ks=0$ and $M\ddot d+(k+2\kappa)d=0$, solved by \eqref{eq:modalflow} at $\Omega_s$ and $\Omega_d$ (Theorem~A9(c)). At $\Omega_sT=2\pi$ that map is the identity, and at $\Omega_dT=3\pi$ it is minus the identity, since $\cos 3\pi=-1$ and $\sin 3\pi=0$. So $(s,d)\mapsto(s,-d)$ and $(q_1,q_2)=(s+d,s-d)\mapsto(q_2,q_1)$, with the velocities alike; at $\kappa=0$ the mode $d$ turns at $\Omega_s$ and returns. At $k=\frac{8}{5}\kappa$, $(k+2\kappa)/k=\frac{9}{4}$, so $\Omega_d=\frac{3}{2}\Omega_s$.
 \end{proof}
 
-resetting an independent fair bit in a symmetric memory at temperature $T$ releases at least $k_{\mathrm B}T\ln 2$ of heat to the bath on average~\cite{landauer1961}. bennett showed how to keep the answer and undo the work~\cite{bennett1973}. the controlled swap is the gate of fredkin and toffoli's conservative logic~\cite{fredkintoffoli1982}. in $S_n$ write $p_v=f(v)$ on the program wires and set $y=0$. the input $a$ brings $p_a$ to the root. copy it to $y$ and reverse every swap. the program is back in place and $y$ holds $f(a)$. the same network takes every boolean function on $n$ bits, with $2^n$ program wires. In the water, Theorem~A14(d) supplies that swap: with $M=1$ and $\kappa=\frac{1}{2}$, two vessels of stiffness $k=\frac{4}{5}$ exchange their states at $T=2\pi/\sqrt{0.8}$, and the channel is the control, open for $c=1$ and closed for $c=0$.
+Resetting an independent fair bit in a symmetric memory at temperature $T$ releases at least $k_{\mathrm B}T\ln 2$ of heat to the bath on average~\cite{landauer1961}. Bennett showed how to keep the answer and undo the work~\cite{bennett1973}. The controlled swap is the gate of Fredkin and Toffoli's conservative logic~\cite{fredkintoffoli1982}. In $S_n$ write $p_v=f(v)$ on the program wires and set $y=0$. The input $a$ brings $p_a$ to the root. Copy it to $y$ and reverse every swap. The program is back in place and $y$ holds $f(a)$. The same network takes every Boolean function on $n$ bits, with $2^n$ program wires. In the water, Theorem~A14(d) supplies that swap: with $M=1$ and $\kappa=\frac{1}{2}$, two vessels of stiffness $k=\frac{4}{5}$ exchange their states at $T=2\pi/\sqrt{0.8}$, and the channel is the control, open for $c=1$ and closed for $c=0$.
 
 \begin{theorem}[The water runs the network]{A15}
 Hold each wire of $S_n$ in two vessels, its rails, and fix a one-vessel state $x\in\R^2$ (displacement and velocity): bit $0$ places $x$ on rail $0$ and leaves rail $1$ at rest; bit $1$ places $x$ on rail $1$ and leaves rail $0$ at rest. A \emph{water swap} of two wires with control $c$ joins rail $0$ to rail $0$ and rail $1$ to rail $1$, each pair by one channel of Theorem~A14(d) open for $c=1$ and closed for $c=0$, and runs \eqref{eq:pair} over time $T$ with $\Omega_sT=2\pi$ and $\Omega_dT=3\pi$.
@@ -740,7 +740,7 @@ Let $N$ odd-harmonic reversible channel computers $P_0,\dots,P_{N-1}$ of Theorem
 Direct from Theorem~A19(c): $W_{\mathrm{in}}=0$ and $W_{\mathrm{out}}=0$, leaving $E_{\mathrm{bdy}}+0+0=E_{\mathrm{bdy}}$ and preserving total modal energy across all $N$ channels.
 \end{proof}
 
-what has to be zero? in theorem~A19(a) it is the displacement $q$ at the switch. the water can be moving and the temperature can be positive. corollary~\ref{cor:nested_erasure} fixes the erasure term for a given boundary and leaves the operating temperature to the vessel. a superconducting circuit, for example, is cooled to about $0.01$~K to keep heat from exciting the qubit~\cite{nas2019}. in the water, viscosity dissipates energy even when every swap has an inverse.
+What has to be zero? In Theorem~A19(a) it is the displacement $q$ at the switch. The water can be moving and the temperature can be positive. Corollary~\ref{cor:nested_erasure} fixes the erasure term for a given boundary and leaves the operating temperature to the vessel. A superconducting circuit, for example, is cooled to about $0.01$~K to keep heat from exciting the qubit~\cite{nas2019}. In the water, viscosity dissipates energy even when every swap has an inverse.
 
 \subsection*{The Monad in the Cup}\label{sec:monad-cup}
 
