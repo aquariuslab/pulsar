@@ -1,6 +1,6 @@
 # pulsar: sovereign nested kinetic pods on softerspace, pbit, and highwayman grp1 round points
 
-version `1.0.0` · 20 december 2026 · author `lmtlssss` (`lmtlssss@colony.technology`) · doi `10.5281/zenodo.25465349` · concept doi `10.5281/zenodo.25465348` · mathematical foundation `aquarius 2.2.2` (`doi:10.5281/zenodo.25464866`, concept doi `10.5281/zenodo.24620018`)
+version `1.0.0` · 20 December 2026 · author `lmtlssss` (`lmtlssss@colony.technology`) · DOI `10.5281/zenodo.25465349` · concept DOI `10.5281/zenodo.25465348` · mathematical foundation `Aquarius 2.2.2` (`DOI:10.5281/zenodo.25464866`, concept DOI `10.5281/zenodo.24620018`)
 
 ---
 
@@ -10,7 +10,7 @@ static dense tensors force modern computing into a linear storage and bandwidth 
 
 three local school-of-fish rules (separation via local collision certificates, alignment via `sl(2, z/65521z)` phase resonance, and cohesion across disjoint dyadic `pbit` banks) allow one sovereign identity to inhabit dynamically scaled pod clusters ranging from one crystal to `k` nested cavities inside one fixed physical slab with zero external api wire. internally, adjacent cavities exchange state strictly as concentric circular `highwayman` `grp1` geometric round-point plates protected by `rs [16,12,5]` erasure healing and sealed under `128`-byte `da'at-20` plus `hwm1-sl2` headers, keeping natural language exclusively at the outer entrance encoder and the outer exit document or tool decoder.
 
-`pulsar` unifies two operating modes under one lean `4.35.0` verified cavity law (`proofs/lean/pulsar_spec.lean`, `leanonme.kinetic_school.pod_inhabitant`): hosted mode lifts any existing open-weight checkpoint out of dense tensor warehouses into warm-once trigonometric generator images and live kinetic pods (`0` bytes external disk staging, inline `n3a` trits, `z_m` givens and cayley phase expansion, lossless golomb-rice `k = 2` zigzag `n2` deltas, and `224`-byte `imp-9` incremental seals), while native mode runs the native innerface directly on lossless settling (`d_t = f_t cap r_t`), reversible matter, commuting `u(32)` monads, and nested kinetic schools grounded in `aquarius 2.2.2` (`paper/paper.tex`). the architecture mirrors astrophysical molecular cloud collapse in the orion nebula, where sub-jeans hydrostatic silence maps to `n3a = 0` certificate sleep, local jeans and smoluchowski coagulation thresholds map to local collision certificates, hierarchical filament fragmentation maps to dyadic `pbit` banks, and angular-momentum conservation condenses into one coherent spinning pulsar core. one freestanding iso c11 core dual-compiles bit-identically across `-O0`, `-O3`, and a `136,604`-byte zero-import `wasm32-simd128` module (`selftest_hash = 0x4874bd72`, `481/481` single-bit tamper refusals), reproducing the severed `120b` kinetic pod proof (`trajectory_hash = 0x3c7dfa8875ed5b33`, `4,398,046,511,104` logical clones inside `237,600` resident bytes, `0` momentum, phase, and rewind errors).
+`pulsar` unifies two operating modes under one Lean `4.35.0` verified cavity law (`proofs/lean/pulsar_spec.lean`, `leanonme.kinetic_school.pod_inhabitant`): hosted mode lifts any existing open-weight checkpoint out of dense tensor warehouses into warm-once trigonometric generator images and live kinetic pods (`0` bytes external disk staging, inline `n3a` trits, `z_m` givens and cayley phase expansion, lossless golomb-rice `k = 2` zigzag `n2` deltas, and `224`-byte `imp-9` incremental seals), while native mode runs the native innerface directly on lossless settling (`d_t = f_t cap r_t`), reversible matter, commuting `u(32)` monads, and nested kinetic schools grounded in `Aquarius 2.2.2` (`paper/paper.tex`). the architecture mirrors astrophysical molecular cloud collapse in the orion nebula, where sub-jeans hydrostatic silence maps to `n3a = 0` certificate sleep, local jeans and smoluchowski coagulation thresholds map to local collision certificates, hierarchical filament fragmentation maps to dyadic `pbit` banks, and angular-momentum conservation condenses into one coherent spinning pulsar core. one freestanding iso c11 core dual-compiles bit-identically across `-O0`, `-O3`, and a `136,604`-byte zero-import `wasm32-simd128` module (`selftest_hash = 0x4874bd72`, `481/481` single-bit tamper refusals), reproducing the severed `120b` kinetic pod proof (`trajectory_hash = 0x3c7dfa8875ed5b33`, `4,398,046,511,104` logical clones inside `237,600` resident bytes, `0` momentum, phase, and rewind errors).
 
 ---
 
@@ -18,7 +18,7 @@ three local school-of-fish rules (separation via local collision certificates, a
 
 conventional artificial intelligence splits the stack in two places. first, open-weight deployment treats every neural checkpoint as a warehouse of static floating-point arrays that must be copied whole onto disk and streamed through accelerator memory on every token, even when sparse routing touches a tiny fraction of active parameters. second, interactive software separates a frozen inference engine from a flat widget interface, running one-way forward passes that erase intermediate state into heat on every step and force every exploration to restart from scratch.
 
-`pulsar` collapses both splits into one lean-first, reversible primitive. whether a sovereign pod hosts an existing open-weight checkpoint or runs the native innerface from first principles, every state transition inhabits the exact same `unified_cavity` law proved in `proofs/lean/pulsar_spec.lean` and `proofs/lean/kinetic_school.lean`.
+`pulsar` collapses both splits into one Lean-first, reversible primitive. whether a sovereign pod hosts an existing open-weight checkpoint or runs the native innerface from first principles, every state transition inhabits the exact same `unified_cavity` law proved in `proofs/lean/pulsar_spec.lean` and `proofs/lean/kinetic_school.lean`.
 
 ```text
 unified pulsar cavity architecture
@@ -84,7 +84,7 @@ two theorems in `proofs/lean/pulsar_spec.lean` lock both sides of the ledger:
 - `pulsar_zero_surprise_on_law`: whenever cavity motion matches the deterministic generative manifold law (`u_obs = u_gen`), boundary surprise vanishes identically (`<0, 0, 0, 0>`), incurring zero marginal storage overhead.
 - `pulsar_shannon_boundary_exact`: for every observed state, `reconstruct_from_law(u_gen, boundary_surprise(u_obs, u_gen)) = u_obs` bit-identically. irreducible shannon entropy lives strictly inside sparse `n2` boundary deltas at waking collision sites or direct-resident vault entries, never duplicated across quiescent interior coordinates.
 
-in strict adherence to section 4 ledger separation (`draft-lmtlssss-softspace-05`, `aquarius 2.2.2`), every `pulsar` telemetry record reports logical address span strictly alongside literal resident physical bytes:
+in strict adherence to section 4 ledger separation (`draft-lmtlssss-softspace-05`, `Aquarius 2.2.2`), every `pulsar` telemetry record reports logical address span strictly alongside literal resident physical bytes:
 
 | ledger quantity | exact value | physical accounting |
 | --- | --- | --- |
@@ -100,11 +100,11 @@ in strict adherence to section 4 ledger separation (`draft-lmtlssss-softspace-05
 
 the dynamics of a `pulsar` kinetic pod correspond structurally to astrophysical molecular cloud collapse in star-forming regions such as the orion nebula (m42). across interstellar filaments, cold molecular gas does not evaluate dense global all-pairs updates on every microscopic tick; gravitational collapse organizes itself through local stability thresholds, hierarchical fragmentation, and exact conservation of angular momentum.
 
-| astrophysical molecular cloud process | `pulsar` kinetic cavity mechanism | verified lean 4.35.0 law |
+| astrophysical molecular cloud process | `pulsar` kinetic cavity mechanism | verified Lean 4.35.0 law |
 | --- | --- | --- |
 | sub-jeans hydrostatic quiet equilibrium (`m < m_jeans`, thermal pressure balances self-gravity) | valid local collision certificate (`gap >= 32`) holding quiescent cavities asleep at `n3a = 0` (`0` ops, `0` surprise) | `valid_cert_zero_work`, `quiet_pod_total_work_zero`, `pulsar_orion_jeans_equilibrium` |
 | local jeans instability and smoluchowski coagulation thresholds where dense cores collide and merge | local collision certificate firing (`gap < 32`), waking strictly adjacent pairs `(i, i + 1)` into active `n3a = 2` boundary surprise | `pulsar_pod_preserves_confinement`, `pulsar_shannon_boundary_exact` |
-| hierarchical dyadic fragmentation from giant cloud to filaments, hubs, and protostellar envelopes | recursive dyadic `softerspace` sub-charts (`nested_pod_rank(d, i) = 2^d + i`) carved cleanly onto disjoint `pbit` banks with zero overlap or gap | `nested_pod_distinct_pbit_banks`, `pulsar_constant_resident_slab`, `aquarius` theorem a23(a) |
+| hierarchical dyadic fragmentation from giant cloud to filaments, hubs, and protostellar envelopes | recursive dyadic `softerspace` sub-charts (`nested_pod_rank(d, i) = 2^d + i`) carved cleanly onto disjoint `pbit` banks with zero overlap or gap | `nested_pod_distinct_pbit_banks`, `pulsar_constant_resident_slab`, `Aquarius` theorem A23(a) |
 | angular-momentum conservation spinning a collapsed remnant into a phase-coherent pulsar core | reversible pairwise `sl(2, z/65521z)` phase resonance and momentum conservation (`sum vel` and `sum phase` strictly invariant) | `school_couple_conserves_momentum`, `sl2_det_conserved`, `sl2_rewind_exact` |
 
 theorem `pulsar_orion_jeans_equilibrium` in `proofs/lean/pulsar_spec.lean` unifies these laws formally: sub-jeans quiet equilibrium executes strictly zero coagulation work across arbitrary pod counts, while every active supercritical coupling conserves both linear momentum and spinning pulsar-core angular-momentum phase identically and reverses cleanly back to genesis with zero exterior history.
@@ -139,23 +139,23 @@ hosted mode (`PULSAR_MODE_HOSTED`, `pulsar_fold_hosted_layer`, `pulsar_unfold_ho
 
 ## 8. native mode: lossless settling, reversible matter, and commuting monads
 
-native mode (`PULSAR_MODE_NATIVE`) executes the native innerface directly on the reversible `softerspace` substrate established by `aquarius 2.2.2` (`paper/paper.tex`, theorems a0 through a27, `doi:10.5281/zenodo.25464866`).
+native mode (`PULSAR_MODE_NATIVE`) executes the native innerface directly on the reversible `softerspace` substrate established by `Aquarius 2.2.2` (`paper/paper.tex`, theorems A0 through A27, `DOI:10.5281/zenodo.25464866`).
 
 1. **lossless settling at `da'at` equilibrium:** rather than one-way irreversible token prediction, forward reachability `f_t` and backward compatibility `r_t` converge at certified equilibrium `d_t = f_t cap r_t`. speculative branches execute inside isolated `n5` cavities and unwind via involutory `n2` xor deltas with `0` leaked bits.
 2. **commuting `u(32)` walsh-hadamard monads:** each sovereign entrant projects onto a `32`-mode complex harmonic spectrum conjugated by the normalized walsh-hadamard matrix `h_32`: `u(phi) = h_32 diag(exp(i phi_k)) h_32`. because diagonal phase matrices commute, entrant order never creates lock contention (`u(a) u(b) = u(b) u(a)` within `1.75e-16`), and negation unwinds any chord exactly (`u(phi)^-1 = u(-phi)`).
-3. **closed circulation and quotient spine persistence (`aquarius` theorems a0 to a27):** `paper/paper.tex` proves that any two physical vessels factoring through one quotient spine compute the identical map at every depth (theorem a18 and a20), while co-rotating conjugate transport folds quiet ticks logarithmically in fixed `4,096`-byte frames (theorem a21), separable binary tensor resonance factors `64 x 64 x b` candidates into `(64 + 64) b` inner products (theorem a22), mycelial `k_8` cycle-space factorization spans `13,060,694,016` coordinates per cell under exact suffix-minimum pruning (theorem a26), and nested kinetic schools close both hosted and native pods under one confined cavity law (theorem a27).
+3. **closed circulation and quotient spine persistence (`Aquarius` theorems A0 to A27):** `paper/paper.tex` proves that any two physical vessels factoring through one quotient spine compute the identical map at every depth (theorem a18 and a20), while co-rotating conjugate transport folds quiet ticks logarithmically in fixed `4,096`-byte frames (theorem a21), separable binary tensor resonance factors `64 x 64 x b` candidates into `(64 + 64) b` inner products (theorem a22), mycelial `k_8` cycle-space factorization spans `13,060,694,016` coordinates per cell under exact suffix-minimum pruning (theorem a26), and nested kinetic schools close both hosted and native pods under one confined cavity law (theorem a27).
 4. **dual-intent continuity binding:** `proofs/lean/intent_header.lean` and theorem `pulsar_intent_bound_pod_confinement` pin original user intent (`original_intent_immutable`) and reject criteria or rule-lock drift fail-closed (`continuity_drift_rejected`) across every refinement round inside the confined pod.
 
 ---
 
 ## 9. formal verification and bare-silicon parity receipts
 
-every structural invariant, algebraic conservation law, and wire format of `pulsar` is kernel-checked in lean `4.35.0` and dual-compiled from one freestanding iso c11 core (`-Wall -Wextra -Werror -ffp-contract=off`, zero libc/libm, zero hot `malloc`) into native binaries and a zero-import `wasm32-simd128` module.
+every structural invariant, algebraic conservation law, and wire format of `pulsar` is kernel-checked in Lean `4.35.0` and dual-compiled from one freestanding iso c11 core (`-Wall -Wextra -Werror -ffp-contract=off`, zero libc/libm, zero hot `malloc`) into native binaries and a zero-import `wasm32-simd128` module.
 
-### 9.1 lean 4.35.0 formal proof spine
+### 9.1 Lean 4.35.0 formal proof spine
 
 - **standalone pod spine (`proofs/lean/`, `make lean`):** `10` modules (`policy.lean`, `algebra.lean`, `reverse_uno.lean`, `jolt_spec.lean`, `cavity_core.lean`, `kinetic_school.lean`, `intent_header.lean`, `highwayman_spec.lean`, `round_form_spec.lean`, `pulsar_spec.lean`), compiled cleanly under `lean -R . -DwarningAsError=true` with `113` theorems and lemmas, `104` `#print axioms` checks, `0` `sorry`, `0` `admit`, `0` `native_decide`, and strictly standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- **full repository proof ledger (`proofs/lean/` + `paper/lean/`):** `42` lean files, `13,684` lines, `659` theorems and lemmas, `498` `#print axioms` checks, `0` `sorry`, `0` `admit`, `0` custom axioms (`colony-strip-gate lean` pass).
+- **full repository proof ledger (`proofs/lean/` + `paper/lean/`):** `42` Lean files, `13,684` lines, `659` theorems and lemmas, `498` `#print axioms` checks, `0` `sorry`, `0` `admit`, `0` custom axioms (`colony-strip-gate lean` pass).
 
 ### 9.2 verified dual-target parity (`-O0 == -O3 == 0-import wasm32-simd128`)
 
@@ -187,17 +187,17 @@ node bin/pulsar.mjs pod-proof --wasm --json
 
 ## references
 
-1. basch, j., guibas, l. j., and hershberger, j. (1999). data structures for mobile data. *journal of algorithms*, 31(1), 1-28. doi:10.1006/jagm.1998.0988.
-2. reynolds, c. w. (1987). flocks, herds, and schools: a distributed behavioral model. *computer graphics (siggraph '87)*, 21(4), 25-34. doi:10.1145/37402.37406.
-3. shannon, c. e. (1948). a mathematical theory of communication. *bell system technical journal*, 27, 379-423, 623-656. doi:10.1002/j.1538-7305.1948.tb01338.x.
-4. jeans, j. h. (1902). the stability of a spherical nebula. *philosophical transactions of the royal society of london a*, 199, 1-53. doi:10.1098/rsta.1902.0012.
+1. basch, j., guibas, l. j., and hershberger, j. (1999). data structures for mobile data. *journal of algorithms*, 31(1), 1-28. DOI:10.1006/jagm.1998.0988.
+2. reynolds, c. w. (1987). flocks, herds, and schools: a distributed behavioral model. *computer graphics (siggraph '87)*, 21(4), 25-34. DOI:10.1145/37402.37406.
+3. shannon, c. e. (1948). a mathematical theory of communication. *bell system technical journal*, 27, 379-423, 623-656. DOI:10.1002/j.1538-7305.1948.tb01338.x.
+4. jeans, j. h. (1902). the stability of a spherical nebula. *philosophical transactions of the royal society of london a*, 199, 1-53. DOI:10.1098/rsta.1902.0012.
 5. smoluchowski, m. (1916). drei vortrage uber diffusion, brownsche molekularbewegung und koagulation von kolloidteilchen. *physikalische zeitschrift*, 17, 557-585.
-6. landauer, r. (1961). irreversibility and heat generation in the computing process. *ibm journal of research and development*, 5(3), 183-191. doi:10.1147/rd.53.0183.
-7. bennett, c. h. (1973). logical reversibility of computation. *ibm journal of research and development*, 17(6), 525-532. doi:10.1147/rd.176.0525.
-8. skilling, j. (2004). programming the hilbert curve. *aip conference proceedings*, 707, 381-387. doi:10.1063/1.1751381.
+6. landauer, r. (1961). irreversibility and heat generation in the computing process. *ibm journal of research and development*, 5(3), 183-191. DOI:10.1147/rd.53.0183.
+7. bennett, c. h. (1973). logical reversibility of computation. *ibm journal of research and development*, 17(6), 525-532. DOI:10.1147/rd.176.0525.
+8. skilling, j. (2004). programming the hilbert curve. *aip conference proceedings*, 707, 381-387. DOI:10.1063/1.1751381.
 9. zeckendorf, e. (1972). representation des nombres naturels par une somme de nombres de fibonacci ou de nombres de lucas. *bulletin de la societe royale des sciences de liege*, 41, 179-182.
-10. lmtlssss (2026). *aquarius: exact reading and writing in a closed circulation* (version 2.2.2). zenodo. doi:10.5281/zenodo.25464866 (concept doi:10.5281/zenodo.24620018).
-11. lmtlssss (2026). *softspace and softerspace: boundary-locked and nested reversible state* (`draft-lmtlssss-softspace-05`). zenodo. doi:10.5281/zenodo.25464671.
-12. lmtlssss (2026). *highwayman v1.0.0 (`draft-lmtlssss-highwayman-00`): lean-first binary transport quartet and form-locked grp1 round-point exchange*. zenodo. doi:10.5281/zenodo.25464654.
-13. lmtlssss (2026). *liquidlight (`draft-lmtlssss-liquidlight-01`): display-observer optical transport bound to nested kinetic cavities*. zenodo. doi:10.5281/zenodo.25464699.
-14. lmtlssss (2026). *leanonme v1.1.0: lean 4.35.0 formal specification spine*. zenodo. doi:10.5281/zenodo.25464635.
+10. lmtlssss (2026). *Aquarius: Exact Reading and Writing in a Closed Circulation* (version 2.2.2). Zenodo. DOI:10.5281/zenodo.25464866 (concept DOI:10.5281/zenodo.24620018).
+11. lmtlssss (2026). *softspace and softerspace: boundary-locked and nested reversible state* (`draft-lmtlssss-softspace-05`). zenodo. DOI:10.5281/zenodo.25464671.
+12. lmtlssss (2026). *highwayman v1.0.0 (`draft-lmtlssss-highwayman-00`): Lean-first binary transport quartet and form-locked grp1 round-point exchange*. zenodo. DOI:10.5281/zenodo.25464654.
+13. lmtlssss (2026). *liquidlight (`draft-lmtlssss-liquidlight-01`): display-observer optical transport bound to nested kinetic cavities*. zenodo. DOI:10.5281/zenodo.25464699.
+14. lmtlssss (2026). *leanonme v1.1.0: Lean 4.35.0 formal specification spine*. zenodo. DOI:10.5281/zenodo.25464635.
