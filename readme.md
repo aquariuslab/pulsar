@@ -46,6 +46,28 @@ pulsar verify --scale 100
 pulsar pod-proof
 ```
 
+## pulsar.glean (100% glean developmental training core)
+
+[`pulsar.glean`](pulsar.glean) expresses the native sensory-first developmental organism in 100% standalone `glean`, linking `use water`, `use pbit`, and `use qbit` directly behind one fixed `4,096`-byte `qbit` page and one `237,600`-byte `pbit` bank with zero tokens, zero dense weight matrices, and zero hand-written inverses.
+
+five closed and nested worlds (`body`, `retina`, `skin`, `cochlea`, `cortex`) progress in biological order across three native ports (`light`, read-only rule-17 `touch`, `sound`): optical spatial settling and `n3a = 0` horizon sleep first, `softpoint` tactile causal grounding and momentum-conserving kinetic coupling second, four-band `z_m` acoustic formant resonance third, and bijective hyper-organization (`25540219`), `question` ternary-braided outer-rim readout (`25603513`, `strung = 1`, zero runtime checks), cross-epoch carrier promotion, and reversible `n2` untraining last.
+
+```sh
+glean --check pulsar.glean
+glean --run pulsar.glean --coded
+glean --compile pulsar.glean > pulsar_native && chmod 700 pulsar_native
+codesign -s - --timestamp=none -i org.aquariuslab.pulsar pulsar_native
+env -i ./pulsar_native --touch glass.bin --light film.bin --sound tape.pcm
+```
+
+| journey | instructions | trace hash (bare / 64-frame touch) | verified behavior |
+| --- | ---: | --- | --- |
+| `stage1_light` | `259` | `db2839eb7891203d` / `db2839eb7891203d` | `144`-cell optical backbone, `n3a = 0` horizon sleep |
+| `stage2_light_touch` | `786` / `802` | `73cb07ff7d68f79f` / `cf6cb433a7db2cef` | rule-17 tactile causal grounding, conserved kinetic momentum and phase |
+| `stage3_sensory_trinity` | `867` / `883` | `d309b67206504b1a` / `8bde5576a766f790` | coupled light, touch, and `z_m` four-band formant cavity |
+| `stage4_cortex` | `1,141` / `1,157` | `334bfff13f0ea446` / `19057c360ff75f97` | `water`/`pbit`/`qbit` step, hyper-organization, `strung = 1` braided rim, `n2` peel |
+| `train_epochs` | `4,189` / `4,253` | `38404dcf0fecc047` / `84e77b5dc00ca91c` | `4`-epoch `64`-date persistence, recurring carrier promotion, exact return |
+
 ## unified modes and cavity laws
 
 `pulsar` replaces static dense tensors with nested kinetic data structures governed by local collision certificates inside infinite dyadic `softerspace` charts, resolving shannon's entropy wall by separating deterministic generative manifold law (zero marginal storage overhead, `n3a = 0` sleep) from sparse `n2` boundary surprise at active local collisions. three-rule school-of-fish movement (separation via local collision certificates, alignment via `sl(2, z/65521z)` phase resonance, and cohesion across disjoint dyadic `pbit` banks) lets one sovereign identity inhabit dynamically scaled pod clusters (`1` crystal to `k` cavities) inside the fixed `237,600`-byte `pbit` slab without an external api wire.

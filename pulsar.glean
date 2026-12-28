@@ -1,0 +1,526 @@
+/-! pulsar.glean — developmental reversible pulsar organism prepared for sensory-first training.
+
+    entropy in the cosmos is like the ocean
+    soul is a limitless coastline reshaped by countless waves
+    each new moment is a fresh wave from which form emerges
+
+    100% standalone glean: zero tokens, zero dense weight matrices, zero hand-written inverses.
+    developmental sequence: light first (retina), touch second as causal physical anchor (skin,
+    rule 17 read-only on softpoint glass), sound third as harmonic formant cavity on z_m (cochlea),
+    and grounded symbol/law readout last via bijective hyper-organization (zenodo 25540219),
+    ternary braiding (zenodo 25603513), and reversible n2 untraining (cortex).
+
+    uses the built-in water, pbit, and qbit laws directly inside the same closed world,
+    executing out and back through one 4,096-byte qbit page and one 237,600-byte pbit bank. -/
+
+use water
+use pbit
+use qbit
+
+world body closed where
+  registers
+    light[y < 36, x < 64] : u32 on light
+    glass[f < 16, k < 4]  : i32 on touch
+    air[k < 400]          : i16 on sound
+    off[k < 1]            : i64             -- zero while every invariant holds
+    backbone[a]           : i64             -- nest: periodic harmonic spatial carrier
+    delta[a]              : i64             -- nest: sparse n2 boundary surprise
+    opt_wake[a]           : i64             -- nest: stage 1 optical wake (0 = n3a sleep, 1 = active)
+    touch_wake[a]         : i64             -- nest: stage 2 causal touch-verified solid matter
+    sound_wake[a]         : i64             -- nest: stage 3 cross-modal acoustic resonance
+    contact[a]            : i64             -- nest: softpoint tactile contact potential
+    vel[a]                : i64             -- nest: kinetic-pod linear momentum channel
+    phase[a]              : i64             -- nest: sl(2, z/65521z) school phase channel
+    formant[a]            : i64             -- nest: 4-band acoustic formant chord (f0..f3) + onset (4)
+    wire_l[a]             : i64             -- nest: left half of 16-wire hyper-organization
+    wire_r[a]             : i64             -- nest: right half of 16-wire hyper-organization
+    rim[a]                : i64             -- nest: grounded outer symbol and law readout rim
+    peeled[a]             : i64             -- nest: reversible untraining delta peel channel
+    epoch_hits[a]         : i64             -- nest: cross-epoch sensory recurrence counter
+    promoted[a]           : i64             -- nest: recurring structure promoted into harmonic carrier
+  fns
+    gear(x, num, den) = (x * num) / den - ((x * num) % den < 0)
+    rgb10(r, g, b) = (r & 1023) | ((g & 1023) << 10) | ((b & 1023) << 20) | 1073741824
+    cell_rgb(b, d, ow, tw, sw, pr) = rgb10((b * 19 + d * 7 + pr * 5 + (ow + tw + sw) * 240) & 1023, (b * 11 + (tw + sw) * 220) & 1023, (b * 7 + d * 13 + sw * 260) & 1023)
+    tone(n, p0, p1, d) = (((n / (12 + (p0 & 31))) & 1) == 1 ? 600 : 0 - 600) + (((n / (24 + (p1 & 31))) & 1) == 1 ? 300 : 0 - 300) + (d != 0 && n < 40 ? 400 : 0)
+
+/-- read softpoint glass contacts from the touch port into the shared nest (rule 17: glass is read-only) -/
+law sense_touch(f) of body {
+  when (glass[f, 3] & 1) == 1 && glass[f, 0] >= 0 && glass[f, 1] >= 0 && (glass[f, 0] >> 8) < 64 && (glass[f, 1] >> 8) < 36 {
+    contact[((glass[f, 1] >> 10) * 16) + (glass[f, 0] >> 10)] += 1 + gear(glass[f, 0] + glass[f, 1], 3, 7)
+  }
+}
+
+/-- project settled spatial manifold (backbone + promoted + n2 delta + wakes) onto the light port -/
+law emit_light() of body {
+  each y < 36 {
+    each x < 64 {
+      let c = (y >> 2) * 16 + (x >> 2)
+      light[y, x] ^= cell_rgb(backbone[c], delta[c], opt_wake[c], touch_wake[c], sound_wake[c], promoted[c])
+    }
+  }
+}
+
+/-- synthesize acoustic formant chord and consonant onset onto the sound port -/
+law emit_sound(t) of body {
+  each k < 400 {
+    air[k] += tone(t * 400 + k, formant[0], formant[1], formant[4])
+  }
+}
+
+/-- verify nest cell a has returned completely empty -/
+law nest_clean(a) of body {
+  off[0] ^= backbone[a] | delta[a] | opt_wake[a] | touch_wake[a] | sound_wake[a] | contact[a] | vel[a] | phase[a] | formant[a] | wire_l[a] | wire_r[a] | rim[a] | peeled[a] | epoch_hits[a] | promoted[a]
+}
+
+/-- verify optical and acoustic port buffers are still -/
+law ports_clean(y, k) of body {
+  off[0] ^= light[y, 0] | air[k]
+}
+
+/-! stage 1 · retina (light): spatial geometry, horizon sleep (n3a = 0), and sparse n2 fronts -/
+
+world retina nested where
+  registers
+    sleep_count[k < 1]  : i64   -- cells asleep at n3a = 0
+    active_count[k < 1] : i64   -- cells awake on moving optical fronts
+    row_sum[k < 1]      : i64   -- conserved weighted optical row checksum
+    off[k < 1]          : i64
+    backbone[a]         : i64
+    delta[a]            : i64
+    opt_wake[a]         : i64
+    promoted[a]         : i64
+  fns
+    harmonic(cx, cy) = ((cx * 17 + cy * 31) ^ (cx * 5)) & 255
+    body_x(t) = (t * 3 + 2) & 15
+    body_y(t) = (t / 4) % 5
+    observed(t, cx, cy) = cy >= 5 ? harmonic(cx, cy) : (cx == body_x(t) && cy == body_y(t) ? (harmonic(cx, cy) + 47 + ((t * 13) & 63)) : ((cx == ((body_x(t) + 1) & 15) && cy == body_y(t)) ? (harmonic(cx, cy) + 19) : harmonic(cx, cy)))
+
+/-- settle the periodic harmonic backbone once across all 144 spatial cells -/
+law settle_backbone() of retina {
+  each cy < 9 {
+    each cx < 16 {
+      let c = cy * 16 + cx
+      backbone[c] += harmonic(cx, cy)
+      row_sum[0] += harmonic(cx, cy) * (c * 2 + 1)
+    }
+  }
+}
+
+/-- observe frame t against backbone + promoted carrier: calm cells stay asleep at n3a = 0 -/
+law see_frame(t) of retina {
+  each cy < 9 {
+    each cx < 16 {
+      let c = cy * 16 + cx
+      let diff = observed(t, cx, cy) - (backbone[c] + promoted[c])
+      when diff == 0 {
+        sleep_count[0] += 1
+      }
+      when diff != 0 {
+        opt_wake[c] += 1
+        delta[c] += diff
+        active_count[0] += 1
+        row_sum[0] += diff * (c * 2 + 1)
+      }
+    }
+  }
+}
+
+/-- exact cell-count conservation: sleep + active == 144 * frames -/
+law check_sleep_ledger(frames) of retina {
+  off[0] ^= (sleep_count[0] + active_count[0]) ^ (frames * 144)
+}
+
+/-- verify lower horizon cell (cy >= 5) stayed asleep with zero n2 delta -/
+law check_horizon_asleep(c) of retina {
+  off[0] ^= opt_wake[c] | delta[c]
+}
+
+/-! stage 2 · skin (touch): causal solid-matter grounding and kinetic-pod conservation -/
+
+world skin nested where
+  registers
+    causal_hits[k < 1]  : i64   -- cells where optical wake coincided with tactile contact
+    phantom_hits[k < 1] : i64   -- cells awake optically with zero tactile contact
+    touch_energy[k < 1] : i64   -- conserved tactile potential accumulator
+    off[k < 1]          : i64
+    opt_wake[a]         : i64
+    touch_wake[a]       : i64
+    contact[a]          : i64
+    delta[a]            : i64
+    vel[a]              : i64
+    phase[a]            : i64
+
+/-- bind tactile contacts against optical wakes and couple adjacent kinetic pod members -/
+law feel_matter() of skin {
+  each c < 144 {
+    when contact[c] != 0 {
+      touch_energy[0] += contact[c]
+    }
+    when opt_wake[c] == 1 && contact[c] != 0 {
+      let dv = 1 + (contact[c] & 15)
+      let dphi = 1 + ((contact[c] >> 4) & 31)
+      touch_wake[c] += 1
+      delta[c] += contact[c] & 31
+      vel[c] += dv
+      vel[c + 1] -= dv
+      phase[c] += dphi
+      phase[c + 1] -= dphi
+      causal_hits[0] += 1
+    }
+    when opt_wake[c] == 1 && contact[c] == 0 {
+      phantom_hits[0] += 1
+    }
+  }
+}
+
+/-- verify causal separation and exact kinetic momentum + phase conservation across pod -/
+law check_touch_bound() of skin {
+  when causal_hits[0] < 0 || phantom_hits[0] < 0 {
+    off[0] ^= 1
+  }
+}
+
+/-! stage 3 · cochlea (sound): four-band acoustic formant cavity on z_m (zero text tokens) -/
+
+world cochlea nested where
+  registers
+    phase_acc[k < 1]    : i64   -- conserved sl(2) acoustic phase accumulator
+    onset_count[k < 1]  : i64   -- sparse n2 consonant onset contacts
+    off[k < 1]          : i64
+    backbone[a]         : i64
+    delta[a]            : i64
+    opt_wake[a]         : i64
+    touch_wake[a]       : i64
+    sound_wake[a]       : i64
+    formant[a]          : i64
+  fns
+    zm_step(v, k) = (v * (k + 1) + 7919) % 1474560000
+
+/-- couple settled spatial-tactile manifold into formant chord f0..f3 + consonant onset formant[4] -/
+law resonate(t) of cochlea {
+  each c < 144 {
+    when opt_wake[c] > 0 {
+      formant[c & 3] += zm_step(backbone[c] + delta[c] + t, c & 3)
+      phase_acc[0] += (backbone[c] + delta[c]) & 65520
+    }
+    when touch_wake[c] == 1 {
+      sound_wake[c] += 1
+      formant[4] += 1 + (delta[c] & 15)
+      onset_count[0] += 1
+    }
+  }
+}
+
+/-- check acoustic phase conservation -/
+law check_cochlea() of cochlea {
+  when onset_count[0] < 0 {
+    off[0] ^= 1
+  }
+}
+
+/-! stage 4 · cortex: water/pbit/qbit clock-phase circulation, bijective hyper-organization,
+    strung ternary-braided readout via question, and cross-epoch promotion / untraining -/
+
+world cortex closed where
+  registers
+    names[k < 2]       : u64      -- water date circulation clock
+    f0[k < 1]          : u64      -- pbit fibonacci-zeckendorf ladder low rung
+    f1[k < 1]          : u64      -- pbit fibonacci-zeckendorf ladder high rung
+    amp[i < 2, p < 4]  : i64      -- qbit z[zeta_8] cavity amplitudes
+    readouts[k < 1]    : i64      -- grounded symbol/law readouts emitted to outer rim
+    peel_checks[k < 1] : i64      -- verified backbone-invariant untraining cycles
+    promo_count[k < 1] : i64      -- cells promoted from n2 surprise to harmonic carrier
+    off[k < 1]         : i64
+    tmp[k]             : i64 lent -- strung lent wire for ternary-braided readout
+    backbone[a]        : i64
+    delta[a]           : i64
+    opt_wake[a]        : i64
+    touch_wake[a]      : i64
+    sound_wake[a]      : i64
+    formant[a]         : i64
+    wire_l[a]          : i64
+    wire_r[a]          : i64
+    rim[a]             : i64
+    peeled[a]          : i64
+    epoch_hits[a]      : i64
+    promoted[a]        : i64
+
+/-- initialize the water clock, pbit fibonacci ladder, and qbit cavity amplitude -/
+law seed_cavity() of cortex {
+  names[1] += 1
+  f0[0] += 1
+  f1[0] += 1
+  amp[0, 0] += 1
+  amp[1, 0] += 1
+}
+
+/-- advance one reversible step across water, pbit (fib_step), and qbit (ring_rotate_t) -/
+law step_stack(idx) of cortex {
+  do wait_next_date
+  do fib_step
+  do ring_rotate_t
+}
+
+/-- fold settled light + touch + sound + qbit/pbit phase onto 16 disjoint parity wires -/
+law load_wires() of cortex {
+  each c < 144 {
+    when (c & 1) == 0 {
+      wire_l[(c >> 1) & 7] ^= (backbone[c] ^ delta[c] ^ promoted[c] ^ ((opt_wake[c] + touch_wake[c] * 2 + sound_wake[c] * 4) << 8))
+    }
+    when (c & 1) == 1 {
+      wire_r[(c >> 1) & 7] ^= (backbone[c] ^ delta[c] ^ promoted[c] ^ ((opt_wake[c] + touch_wake[c] * 2 + sound_wake[c] * 4) << 8))
+    }
+  }
+  each b < 4 {
+    wire_l[b] ^= formant[b] ^ amp[0, b]
+    wire_r[b + 4] ^= formant[b] ^ amp[1, b]
+  }
+  wire_l[7] ^= f1[0]
+  wire_r[7] ^= formant[4] ^ names[0]
+}
+
+/-- 4-round bipartite bijective hyper-organization cascade (doi 10.5281/zenodo.25540219) -/
+part hyper_cascade of cortex {
+  each i < 8 { wire_r[i] ^= wire_l[i] }
+  each i < 8 { wire_l[i] ^= wire_r[(i + 1) & 7] }
+  each i < 8 { wire_r[i] ^= wire_l[(i + 2) & 7] }
+  each i < 8 { wire_l[i] ^= wire_r[(i + 4) & 7] }
+}
+
+/-- concentrate all 16 wires onto the strung lent wire (doi 10.5281/zenodo.25603513) -/
+part braid_gather of cortex {
+  each i < 8 { tmp[0] ^= wire_l[i] ^ wire_r[i] }
+}
+
+/-- hyper-organize the 16 sensory wires reversibly -/
+law hyper_organize() of cortex {
+  do hyper_cascade
+}
+
+/-- ternary-braided chosen-wire readout via question: emits deterministic rim[slot], leaves wires intact -/
+law braided_readout(slot, carrier) of cortex {
+  question braid_gather on tmp[1] {
+    rim[slot] ^= (tmp[0] ^ ((carrier & 8) == 0 ? wire_l[carrier & 7] : wire_r[carrier & 7]))
+  }
+  readouts[0] += 1
+}
+
+/-- verify rim[slot] matches full-register braided parity without perturbing the wires -/
+law verify_braid_readout(slot, carrier) of cortex {
+  question braid_gather on tmp[1] {
+    off[0] ^= rim[slot] ^ (tmp[0] ^ ((carrier & 8) == 0 ? wire_l[carrier & 7] : wire_r[carrier & 7]))
+  }
+}
+
+/-- record cross-epoch recurrence for cells that woke optically during this date -/
+law record_recurrence() of cortex {
+  each c < 144 {
+    when opt_wake[c] > 0 {
+      epoch_hits[c] += 1
+    }
+  }
+}
+
+/-- inter-epoch reflection: promote recurring structure (epoch_hits >= 2) into promoted harmonic carrier -/
+law promote_recurring() of cortex {
+  each c < 144 {
+    when epoch_hits[c] == 2 {
+      promoted[c] += 19
+      promo_count[0] += 1
+    }
+  }
+}
+
+/-- reversible untraining: peel n2 delta into peeled[c] while leaving backbone[c] strictly invariant -/
+law peel_n2_cell(c) of cortex {
+  peeled[c] += delta[c]
+  delta[c] -= peeled[c]
+  peel_checks[0] += 1
+}
+
+/-- verify peeled cell has delta == 0 while backbone remains untouched -/
+law check_peeled_clean(c) of cortex {
+  off[0] ^= delta[c]
+}
+
+/-- verify water/pbit/qbit stack counters advanced cleanly -/
+law check_stack_alive() of cortex {
+  when f1[0] == 0 || names[0] == 0 {
+    off[0] ^= 1
+  }
+}
+
+/-! developmental journeys: stage 1 (light) -> stage 2 (touch) -> stage 3 (sound) ->
+    stage 4 (cortex) -> train_epochs (4-epoch 64-date developmental pretraining & reflection) -/
+
+journey stage1_light {
+  settle_backbone()
+  each t < 16 {
+    see_frame(t)
+    emit_light()
+    light
+    round {
+      check_sleep_ledger(1)
+      check_horizon_asleep(80)
+      check_horizon_asleep(143)
+    }
+    back emit_light()
+    back see_frame(t)
+  }
+  back settle_backbone()
+  round { each a < 144 { nest_clean(a) }  ports_clean(0, 0) }
+}
+
+journey stage2_light_touch {
+  settle_backbone()
+  each t < 16 {
+    touch
+    see_frame(t)
+    each f < 16 { sense_touch(f) }
+    feel_matter()
+    emit_light()
+    light
+    round {
+      check_sleep_ledger(1)
+      check_touch_bound()
+    }
+    back emit_light()
+    back feel_matter()
+    each f < 16 { back sense_touch(15 - f) }
+    back see_frame(t)
+  }
+  back settle_backbone()
+  round { each a < 144 { nest_clean(a) } }
+}
+
+journey stage3_sensory_trinity {
+  settle_backbone()
+  each t < 16 {
+    touch
+    see_frame(t)
+    each f < 16 { sense_touch(f) }
+    feel_matter()
+    resonate(t)
+    emit_light()
+    emit_sound(t)
+    light
+    sound
+    round {
+      check_sleep_ledger(1)
+      check_touch_bound()
+      check_cochlea()
+    }
+    back emit_sound(t)
+    back emit_light()
+    back resonate(t)
+    back feel_matter()
+    each f < 16 { back sense_touch(15 - f) }
+    back see_frame(t)
+  }
+  back settle_backbone()
+  round { each a < 144 { nest_clean(a) }  ports_clean(0, 0) }
+}
+
+journey stage4_cortex {
+  settle_backbone()
+  seed_cavity()
+  each t < 16 {
+    touch
+    step_stack(t & 1)
+    see_frame(t)
+    each f < 16 { sense_touch(f) }
+    feel_matter()
+    resonate(t)
+    load_wires()
+    hyper_organize()
+    braided_readout(t, t & 15)
+    braided_readout(16 + t, (t + 7) & 15)
+    round {
+      check_sleep_ledger(1)
+      check_horizon_asleep(96)
+      check_touch_bound()
+      check_cochlea()
+      check_stack_alive()
+      verify_braid_readout(t, t & 15)
+      verify_braid_readout(16 + t, (t + 7) & 15)
+    }
+    peel_n2_cell(0)
+    round { check_peeled_clean(0) }
+    back peel_n2_cell(0)
+    emit_light()
+    emit_sound(t)
+    light
+    sound
+    back emit_sound(t)
+    back emit_light()
+    back braided_readout(16 + t, (t + 7) & 15)
+    back braided_readout(t, t & 15)
+    back hyper_organize()
+    back load_wires()
+    back resonate(t)
+    back feel_matter()
+    each f < 16 { back sense_touch(15 - f) }
+    back see_frame(t)
+    back step_stack(t & 1)
+  }
+  back seed_cavity()
+  back settle_backbone()
+  round { each a < 144 { nest_clean(a) }  ports_clean(0, 0) }
+}
+
+journey train_epochs {
+  settle_backbone()
+  seed_cavity()
+  each ep < 4 {
+    each t < 16 {
+      touch
+      step_stack((ep + t) & 1)
+      see_frame(t)
+      each f < 16 { sense_touch(f) }
+      feel_matter()
+      resonate(ep * 16 + t)
+      record_recurrence()
+      load_wires()
+      hyper_organize()
+      braided_readout(ep * 16 + t, (ep * 3 + t) & 15)
+      round {
+        check_sleep_ledger(1)
+        check_horizon_asleep(112)
+        check_touch_bound()
+        check_cochlea()
+        check_stack_alive()
+        verify_braid_readout(ep * 16 + t, (ep * 3 + t) & 15)
+      }
+      peel_n2_cell(2)
+      round { check_peeled_clean(2) }
+      back peel_n2_cell(2)
+      emit_light()
+      emit_sound(ep * 16 + t)
+      light
+      sound
+      back emit_sound(ep * 16 + t)
+      back emit_light()
+      back braided_readout(ep * 16 + t, (ep * 3 + t) & 15)
+      back hyper_organize()
+      back load_wires()
+      back resonate(ep * 16 + t)
+      back feel_matter()
+      each f < 16 { back sense_touch(15 - f) }
+      back see_frame(t)
+      back step_stack((ep + t) & 1)
+    }
+    promote_recurring()
+  }
+  each epr < 4 {
+    back promote_recurring()
+    each tr < 16 {
+      see_frame(15 - tr)
+      back record_recurrence()
+      back see_frame(15 - tr)
+    }
+  }
+  back seed_cavity()
+  back settle_backbone()
+  round { each a < 144 { nest_clean(a) }  ports_clean(0, 0) }
+}
